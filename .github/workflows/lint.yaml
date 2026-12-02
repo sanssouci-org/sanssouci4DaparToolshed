@@ -9,6 +9,9 @@ jobs:
   lint:
     runs-on: ubuntu-latest
 
+    env:
+      R_BIOC_VERSION: '3.24'
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4

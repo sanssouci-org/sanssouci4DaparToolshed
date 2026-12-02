@@ -1,6 +1,6 @@
 Package: sanssouci4DaparToolshed
 Title: Using sanssouci in DaparToolshed proteomic pipeline
-Version: 0.99.02
+Version: 0.99.03
 Authors@R: c(
     person("Nicolas", "Enjalbert Courrech", , "nicolas.enjalbert-courrech@inrae.fr", role = c("aut", "cre")),
     person("Manon", "Gaudin", , "manon.gaudin@cea.fr", role = c("aut")), 
@@ -11,12 +11,12 @@ Description: Wrapper between DaparToolshed package and sanssouci package.
   DaparToolshed provides a pipeline to analyse proteomics data. 
   sanssouci provides a post hoc method to control the False Discovery Proportion.
 License: GPL (>= 3)
-Depends: R (>= 4.5.0)
+Depends: R (>= 4.6.0)
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 8.0.0
 Imports: 
-    DaparToolshed (>= 0.99.37),
+    DaparToolshed (>= 1.0.0),
     ggplot2,
     plotly,
     limma,
@@ -37,7 +37,6 @@ Suggests:
     testthat (>= 3.0.0)
 Remotes:
     sanssouci-org/sanssouci,
-    edyp-lab/DaparToolshed
 VignetteBuilder: knitr
 biocViews: 
     Proteomics,
