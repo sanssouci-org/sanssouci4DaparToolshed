@@ -172,7 +172,7 @@ test_that("Fonctional test for volcanoPlot", {
     )
   )
   expect_equal(res@labels$x, "Fold change (log scale)")
-  expect_equal(res@labels$y, bquote("p-value (-" ~ log[10] ~ "scale)"))
+  expect_equal(res@labels$y, "p-value (-log10 scale)")
 
   point_idx <- which(
     sapply(
@@ -218,7 +218,7 @@ test_that("Fonctional test for volcanoPlot", {
     )
   )
   expect_equal(res@labels$x, "Fold change (log scale)")
-  expect_equal(res@labels$y, bquote("p-value (-" ~ log[10] ~ "scale)"))
+  expect_equal(res@labels$y, "p-value (-log10 scale)")
 
   point_idx <- which(
     sapply(
@@ -258,7 +258,7 @@ test_that("Fonctional test for volcanoPlot", {
     )
   )
   expect_equal(res@labels$x, "Fold change (log scale)")
-  expect_equal(res@labels$y, bquote("p-value (-" ~ log[10] ~ "scale)"))
+  expect_equal(res@labels$y, "p-value (-log10 scale)")
 
   point_idx <- which(
     sapply(
