@@ -19,14 +19,15 @@ jobs:
       fail-fast: false
       matrix:
         config:
-          - {os: macos-latest,   r: 'release'}
-          - {os: windows-latest, r: 'release'}
-          - {os: ubuntu-latest,   r: 'devel', http-user-agent: 'release'}
-          - {os: ubuntu-latest,   r: 'release'}
+          - {os: macos-latest,   r: 'release', bioc-version: '3.24'}
+          - {os: windows-latest, r: 'release', bioc-version: '3.24'}
+          - {os: ubuntu-latest,   r: 'devel', http-user-agent: 'release', bioc-version: '3.25'}
+          - {os: ubuntu-latest,   r: 'release', bioc-version: '3.24'}
 
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       R_KEEP_PKG_SOURCE: yes
+      R_BIOC_VERSION: ${{ matrix.config.bioc-version }}
 
     steps:
       - uses: actions/checkout@v6
