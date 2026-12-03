@@ -4,7 +4,7 @@ test_that("Unit test for volcanoPlot", {
   X <- matrix(rnorm(n * p), ncol = n)
   group <- rep(c(1, 0), length.out = n)
   ss_obj <- SansSouci(Y = X, group = group)
-  ss_obj <- as.SansSouci4DT(ss_obj)
+  ss_obj <- as.sanssouci4DT(ss_obj)
   ss_obj_fit <- fit(ss_obj, alpha = 0.5, B = 100)
 
   res <- volcanoPlot(
@@ -52,7 +52,7 @@ test_that("Unit test for volcanoPlot", {
     pval_thr = 0.5,
     logfc_thr = 0.05
   ))
-  expect_error(res <- volcanoPlot.SansSouci4DT())
+  expect_error(res <- volcanoPlot.sanssouci4DT())
   expect_error(res <- volcanoPlot(
     x = matrix(2),
     pval_thr = 0.5,
@@ -141,7 +141,7 @@ test_that("Fonctional test for volcanoPlot", {
   X <- matrix(rnorm(n * p), ncol = n)
   group <- rep(c(1, 0), length.out = n)
   ss_obj <- SansSouci(Y = X, groups = group)
-  ss_obj <- as.SansSouci4DT(ss_obj)
+  ss_obj <- as.sanssouci4DT(ss_obj)
   ss_obj_fit <- fit(ss_obj, alpha = 0.5, B = 100)
 
   pval <- as.vector(pValues(ss_obj_fit))

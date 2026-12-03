@@ -1,14 +1,23 @@
-#' @title Convert a QFeatures in Sanssouci4DT object
+#' @title Convert a QFeatures in sanssouci4DT object
 #'
 #' @description
-#' Convert an assay of an object of class `QFeatures` in a `SansSouci4DT`
-#' object. A `SansSouci4DT` object inherits from the `SansSouci` object class.
+#' Convert an assay of an object of class `QFeatures` in a `sanssouci4DT`
+#' object. A `sanssouci4DT` object inherits from the `sanssouci_data` object class.
 #'
 #' @param obj An object of class `QFeatures`.
 #' @param i An `integer(1)` index or a `character(1)` name of the assay which
 #' will be converted. If NULL, the last assay will be selected by default.
+#' @param row_test_fun A function of test from sanssouci package (type row_*).
+#' For external function, please use parameters as `X`, `groups` and
+#' `alternative`. See [sanssouci::row_welch_tests] or
+#'  [sanssouci::row_wilcoxon_tests] as examples. 
+#'  See documentation of parameter `test_fun` in
+#'   [sanssouci::new_sanssouci_data] for more detail
+#' @param alternative A character string specifying the alternative hypothesis
+#' for the function provides in `test_fun`. Must be one of "two.sided"
+#'  (default), "greater" or "less".
 #'
-#' @returns An object of class `SansSouci4DT`.
+#' @returns An object of class `sanssouci4DT`.
 #'
 #' @importFrom SummarizedExperiment assay
 #' @importFrom DaparToolshed design_qf
@@ -40,9 +49,11 @@
 #' rownames(coldata) <- coldata$quantCols
 #' SummarizedExperiment::colData(obj) <- coldata
 #'
-#' ss_obj <- SansSouci4DT(obj)
+#' ss_obj <- sanssouci4DT(obj)
 #' ss_obj
-SansSouci4DT <- function(obj, i = NULL) {
+sanssouci4DT <- function(obj, i = NULL, row_test_fun = NULL, 
+                         alternative = c("two.sided", "less", "greater")) {
+  alternative <- match.arg(alternative)
   if (missing(obj)) {
     stop("'obj' is required.")
   }
@@ -69,11 +80,16 @@ SansSouci4DT <- function(obj, i = NULL) {
   Y <- SummarizedExperiment::assay(obj[[i]])
   groups <- as.integer(as.factor(DaparToolshed::design_qf(obj)$Condition)) - 1
 
+  if(is.null(row_test_fun)){
+    row_test_fun = recommendation_test(groups = groups)
+  }
   ## Only design for two conditions comparison.
-  SansSouciobj <- sanssouci::SansSouci(
+  SansSouciobj <- sanssouci::new_sanssouci_data(
     Y = Y,
-    groups = groups
+    X = groups, 
+    test_fun = row_test_fun, 
+    alternative = alternative
   )
-  SansSouciobj <- as.SansSouci4DT(SansSouciobj)
+  SansSouciobj <- as.sanssouci4DT(SansSouciobj)
   return(SansSouciobj)
 }

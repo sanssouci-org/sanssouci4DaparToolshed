@@ -1,0 +1,489 @@
+---
+title: "MIMB_code"
+format: html
+---
+
+\section{Materials}
+\label{sec:materials}
+
+\subsection{Software requirements}
+\label{sec:materials-softrequire}
+
+\begin{enumerate}
+    \item The operating system must be Linux, Mac OS or Windows.
+    \item A recent version of the R software is needed, \add{(}\del{use }R \del{$\geq 4.5.0$}\add{$\geq 4.6.0$}\add{)}. 
+    \add{\item For Windows machines, Rtools 4.5 is also needed (it can be downloaded at \url{https://cran.r-project.org/bin/windows/Rtools/}).} \nec{Suite à la demande du reviewer d'ajouter une note sur Rtools, j'ai pris la version correspondante pour R 4.6.0 https://cran.r-project.org/bin/windows/Rtools/ } \tom{ok}
+    \item Optionally, an IDE (Integrated Development Environment), such as R Studio~\cite{rstudio}, may be convenient. 
+\end{enumerate}
+
+
+\subsection{Software installation}
+\label{sec:materials-softinstall}
+
+
+\begin{enumerate}
+    \item \add{Install the BioConductor package, version $\geq 3.24$, if not already installed. \tom{Je ne suis pas sur que la phrase qui suit soit nécessaire, mais si vous voulez la garder, je la transformerais bien en footenote (sans provoc' à l'éditeur!)} \manon{Effectivement je pense que le passage qui suit passerait mieux en note} The \texttt{BiocManager::version()} function returns the version of bioconductor currently installed; and the \texttt{BiocManager::install()} function can install a specific bioconductor version.}
+\end{enumerate}
+
+\begin{programcode}{Bioconductor installation}
+\begin{verbatim}
+if (!requireNamespace("BiocManager", quietly = TRUE)){
+    install.packages("BiocManager")
+}
+if(BiocManager::version() <= "3.24"){
+  BiocManager::install(version = "3.24")
+}
+\end{verbatim}
+\end{programcode}
+
+\begin{enumerate}
+    \setcounter{enumi}{1}
+    \item The analysis requires the following R packages:  
+\texttt{DaparToolshed} (version $\geq 0.99.37$), 
+\texttt{omXplore} (version $\geq 1.8.0$), 
+\texttt{sanssouci} (version $\geq 0.16.0$), 
+\texttt{Pirat} (version $\geq 1.6.3$) and
+\texttt{sanssouci4DaparToolshed} (version $\geq 0.99.01$).
+Install these packages from the BioConductor (\texttt{DaparToolshed} and \texttt{omXplore}) or from their GitHub repositories (\texttt{sanssouci} and \texttt{sanssouci4DaparToolshed}):
+\end{enumerate}
+
+\begin{programcode}{Package installation}
+\begin{verbatim}
+
+BiocManager::install("DaparToolshed")
+BiocManager::install("omXplore")
+BiocManager::install("Pirat")
+
+install.packages("pak")
+pak::pak("sanssouci-org/sanssouci")
+pak::pak("sanssouci-org/sanssouci4DaparToolshed")
+\end{verbatim}
+\end{programcode}
+
+\begin{enumerate}
+    \setcounter{enumi}{2}
+    \item Load the\add{se} packages in the \add{R }environment: 
+\end{enumerate}
+
+\begin{programcode}{Package loading}
+\begin{verbatim}
+library(DaparToolshed)
+library(Pirat)
+library(omXplore)
+library(sanssouci)
+library(sanssouci4DaparToolshed)
+\end{verbatim}
+\end{programcode}
+
+\nec{j'ai ajouté le chargement de Pirat comme demandé par le reviewer. }\tom{ok merci. Je pense que Manon ne l'avait pas mis car elle anticipé sur la release du package, et désormais le chargement est auto avec DaparToolshed. La question est: est-ce qu'on le garde ou on laisse comme c'était mais qu'on l'explique à Martin?} \manon{Faudra vérifier si avec le passage sur le Bioc ça fonctionne sans (et peut être que même l'installation manuelle de Pirat ne serait plus d'actualité, à voir) } \manon{Après vérification, le chargement n'est pas obligatoire mais l'installation l'est, donc autant garder les deux}
+
+
+\subsection{Data format}
+\label{sec:materials-dataformat}
+
+The data must be provided as a tabulated file in which each row corresponds to a peptide and each column contains quantitative values corresponding to a sample. The first row of the file must contain the column names, and quantitative values must use a dot ('.') as the decimal separator. In addition to the quantitative columns, the file may include extra metadata columns (\textit{e.g.}, peptide or protein annotations), which can be used throughout the analysis. Column names should not contain spaces or special characters such as {']'}, {'@'}, {'\$'}, {'\%'}, etc. The experimental design must include at least two conditions (or groups of samples), with a minimum of two samples per condition (\textit{see} \textbf{Note~\ref{notes:dataformat-nbsample}}). This is required because differential analysis cannot be performed with a single condition, and many downstream processing steps rely on estimating the within-condition variance, which cannot be computed with a single sample per condition only.
+
+\subsection{Data example}
+\label{sec:materials-dataexample}
+This protocol can be applied using any data, yet for illustration purpose, it relies on a public dataset, namely an extract of the \textit{dou2019\_mouse} dataset~\cite{dou2019_mousedata} from the \texttt{scpdata} package~\cite{vanderaa2023_scp_analysis,vanderaa2021_replication_scp}. It contains 15,492 peptides and 72 samples, equally divided into 3 conditions ("C10", "SVEC" and "RAW"). Since this dataset is not provided in the format described above, it must be transformed accordingly beforehand. The transformations applied are the following, on a subset only (\textit{see} \textbf{Note~\ref{notes:dataformat-nbspeptides}}): 
+
+
+\begin{programcode}{Import data}
+\begin{verbatim}
+BiocManager::install("scpdata")
+library(scpdata)
+
+dta <- dou2019_mouse()
+
+# Keep only the sample corresponding to the conditions
+dtacond <- c("C10", "SVEC", "RAW")
+sampletype <- SummarizedExperiment::colData(dta)$SampleType
+colselect <- which(sampletype %in% dtacond)
+
+# Get quantitative data
+assaydta <- SummarizedExperiment::assay(dta[[13]][, colselect])
+samplename <- colnames(assaydta)
+samplename <- gsub(".", "_", samplename, fixed = TRUE)
+samplename <- gsub("Single_Cell_", "", samplename, fixed = TRUE)
+
+rownames(assaydta) <- seq_len(nrow(assaydta))
+colnames(assaydta) <- samplename
+
+# Create data.frame with sample info
+condnames <- SummarizedExperiment::colData(dta)[
+        colselect, "SampleType"]
+
+# Get rowdata
+rowdta <- SummarizedExperiment::rowData(dta[[13]])
+rownames(rowdta) <- seq_len(nrow(rowdta))
+
+# Create data.frame with quantitative data info
+quantdta <- cbind(assaydta, rowdta)
+quantdta <- as.data.frame(quantdta)
+colnames(quantdta) <- gsub(".", "_", colnames(quantdta), 
+                           fixed = TRUE)
+
+# Keep only the first 1000 peptides
+quantdta <- quantdta[1:1000,]
+\end{verbatim}
+\end{programcode}
+
+\section{Methods}
+\label{sec:methods}
+
+\subsection{Import data}
+\label{sec:methods-Import}
+
+\begin{enumerate}
+\item Load the data in R using the standard import functions\del{ (\textit{see} \textbf{Note~\ref{notes:import-loaddata}})}\add{. The function used to import a dataset into the R environment depends on the original file format. Different file types (\textit{e.g.}, \texttt{.csv}, \texttt{.tsv}, \texttt{.txt}) require different import functions (\textit{see}~\cite{turner2019bdsr} for instance)}. 
+
+\item Create a data frame containing information about the experimental design using the \texttt{createSampleinfo()} function (\textit{see} \textbf{Note~\ref{notes:import-sampleinfos}}):
+
+\begin{programcode}{Sample infos}
+\begin{verbatim}
+sampledta <- createSampleinfo(samplename, condnames,
+                              order = TRUE)
+\end{verbatim}
+\end{programcode}
+
+\item Use the \texttt{createQFeatures()} function to import a dataset into a \texttt{QFeatures} object: 
+\begin{enumerate}
+\item Specify the dataset to be loaded in the \texttt{data} argument. This dataset should contain both the quantitative data and the associated metadata. The columns corresponding to the quantitative data must be indicated in \texttt{indQData}.
+
+\item Provide the previously created data frame with sample information in the \texttt{sample} argument.
+
+\item Set \texttt{typeDataset} to indicate that the imported data is a peptide-level dataset.
+
+\item Indicate the columns corresponding to the peptide ID and their corresponding proteins using \texttt{keyId} and \texttt{parentProtId}, respectively. These columns must be present in \texttt{data}.
+
+\item If the quantitative values are not already log-transformed, set \texttt{logData} to \texttt{TRUE} to apply the transformation automatically (\textit{see} \textbf{Note~\ref{notes:import-logdata}}).
+
+\item Depending on the dataset, additional arguments may need to be specified (\textit{see} \textbf{Note~\ref{notes:import-addparam}}).
+\end{enumerate}
+\begin{programcode}{Import data}
+\begin{verbatim}
+obj <- createQFeatures(data = quantdta,
+                       indQData = 1:72,
+                       sample = sampledta,
+                       typeDataset = "peptide",
+                       keyId = "sequence",
+                       parentProtId = "DatabaseAccess",
+                       logData = TRUE)
+\end{verbatim}
+\end{programcode}
+
+\item As a result, a \texttt{QFeatures} object is created. It contains one \texttt{SummarizedExperiment}, called {"Convert"} (\textit{see} \textbf{Note~\ref{notes:import-qfeatures}}), for which a quantitative data tag for each quantitative value has been automatically generated (\textit{see} \textbf{Note~\ref{notes:import-tagsinfo}}).
+\end{enumerate}
+
+
+
+\subsection{Filtering}
+\label{sec:methods-Filtering}
+
+The goal of the filtering step is to remove peptides that are not relevant for the analysis. Some may be so, because they are contaminants for example, or because they have too many missing values to lead to reliable biological conclusions.
+
+\begin{enumerate}
+\item The quantity and distribution of the different types of quantitative data tags (\textit{see} Subheading~\ref{sec:methods-Import}), including missing values, can be visualize with the two following functions:
+\begin{itemize}
+    \item \texttt{metacellPerLinesHisto\_HC()}
+    \item \texttt{metacellPerLinesHistoPerCondition\_HC()}
+\end{itemize}
+ They show the number of rows containing a given number of the chosen quantitative data tag, on all samples and within each condition, respectively (\textit{see} Fig.~\ref{fig:filt_1} and~\ref{fig:filt_2}):
+
+\begin{programcode}{Visualization plots}
+\begin{verbatim}
+pal <- unique(GetColorsForConditions(design_qf(obj)$Condition))
+pattern <- c("Missing MEC", "Missing POV")
+grp <- design_qf(obj)$Condition
+
+ #number of lines with different amount of NA
+metacellPerLinesHisto_HC(obj[[length(obj)]], 
+                         group = grp, pattern = pattern)
+ #number of lines with different amount of NA per condition
+metacellPerLinesHistoPerCondition_HC(obj[[length(obj)]], 
+                                     group = grp,
+                                     pattern = pattern, 
+                                     pal = pal)
+\end{verbatim}
+\end{programcode}
+
+\item To create filters based on quantitative data tags (\textit{see} \textbf{Note~\ref{notes:filtering-tagsaccess}}), use the \texttt{FunctionFilter()} function:
+
+\begin{enumerate}
+\item Specify how the data should be considered in the filter:
+\begin{itemize}
+    \item Use \texttt{qMetacellWholeMatrix} to apply the filtering to the entire data matrix.
+    \item Use \texttt{qMetacellOnConditions} to apply it independently within each condition.
+    \item Use \texttt{qMetacellWholeLine} to apply it to each row across all conditions.
+\end{itemize} 
+\item Select the type of tag to consider with \texttt{pattern}. Multiple tags can be selected at once.
+\item If needed, specify additional parameters (\textit{see} \textbf{Note~\ref{notes:filtering-tagsotherparam}}). 
+\end{enumerate}
+
+\begin{programcode}{Create tag filters}
+\begin{verbatim}
+# Create filter to remove empty rows
+filter_emptyline <- FunctionFilter(
+  "qMetacellWholeLine",
+  cmd = "delete",
+  pattern = "Missing MEC")
+# Create filter to remove rows with too many NA in every
+# condition
+filter_manyNA <- FunctionFilter(
+  "qMetacellOnConditions",
+  cmd = "delete",
+  pattern = c("Missing MEC", "Missing POV"),
+  mode = "AllCond",
+  conds = SummarizedExperiment::colData(obj)$Condition,
+  percent = TRUE,
+  th = 0.8,
+  operator = ">")
+\end{verbatim}
+\end{programcode}
+
+\item To create filters based on other metadata (\textit{see} \textbf{Note~\ref{notes:filtering-metadataaccess}}), use the \texttt{VariableFilter()} function from the \texttt{QFeatures} package, as described in its user manual~\cite{gatto_qfeatures_2025}:% (\textit{see} \textbf{Note~\ref{notes:filtering-variablefilter}}): 
+
+\begin{programcode}{Create metadata filters}
+\begin{verbatim}
+ # Create filter to remove contaminants
+filter_contaminant <- QFeatures::VariableFilter(
+  field = "isContaminant",
+  value = "TRUE",
+  condition = "==",
+  not = TRUE)
+\end{verbatim}
+\end{programcode}
+
+\item Apply all created filters using the \texttt{filterFeaturesOneSE()} function \del{(\textit{see} \textbf{Note~\ref{notes:filtering-filtering}})} When doing so, keep in mind that filters are applied iteratively to the dataset, in the same order as they are specified in the list. It creates a new assay with the filtered peptides:
+
+\begin{programcode}{Filtering}
+\begin{verbatim}
+filter_list <- list(filter_emptyline,
+                    filter_manyNA,
+                    filter_contaminant)
+obj <- filterFeaturesOneSE(object = obj,
+                           i = length(obj),
+                           name = "Filtered",
+                           filters = filter_list)
+\end{verbatim}
+\end{programcode}
+
+\item Following filtering, it is \del{advised}\add{possible} to remove proteins that no longer have at least one associated peptide\del{ (\textit{see} \textbf{Note~\ref{notes:filtering-rmmatrix}})}\add{. It is not mandatory, however, it can efficiently speed up the subsequent aggregation step, as there will be less proteins in the adjacency matrix to consider}. The peptide-to-protein relationship is encoded through an adjacency matrix, which must therefore be modified:
+\end{enumerate}
+
+
+\begin{programcode}{Filter adjacency matrix}
+\begin{verbatim}
+# Get adjacency matrix
+X <- QFeatures::adjacencyMatrix(obj[[length(obj)]])
+# Remove proteins with no associated peptides
+SummarizedExperiment::rowData(
+  obj[[length(obj)]]
+)$adjacencyMatrix <- X[, -which(Matrix::colSums(X) == 0)]
+\end{verbatim}
+\end{programcode}
+
+\subsection{Normalization}
+\label{sec:methods-Normalization}
+
+The goal of the normalization step is to reduce biases introduced at any preliminary stage, as to make samples more comparable. Though not a full batch effect correction method (which can be required depending on the experimental design), it can limit some simple batch effects. The normalization procedure is as follows:
+
+\begin{enumerate}
+\item Choose a normalization method among the ones proposed (\textit{see} \textbf{Note~\ref{notes:normalization-method}}). Many of them are available:
+
+\begin{enumerate}
+\item \textbf{GlobalQuantileAlignment}: Aligns the quantiles of intensity distributions across all samples. Broadly speaking, the abundances are replaced by their order statistics\del{ (\textit{see} \textbf{Note~\ref{notes:normalization-gqa}})} \add{Though popular, this method should be used cautiously, as it imposes a high-impact normalization where abundance values are redefined in function of their ranks}.
+\item \textbf{SumByColumns}: Normalizes each abundance value by the total abundance of its corresponding sample. Un-logged intensities are used to do so. This method assumes the total amount of biological material is equal between all the samples.
+\item \textbf{QuantileCentering}: Aligns the intensity distributions to a specific quantile, generally, the median or a lower quantile, \textit{e.g.}, the 0.15 quantile.
+\item \textbf{MeanCentering}: Aligns the means of the intensity distributions. Optionally, unit variance can be forced.
+\item \textbf{LOESS} (cyclic LOESS normalization): The intensity values are normalized by means of a local regression model of the difference of intensities as function of the median intensity value~\cite{cleveland_robust_1979} (\textit{see}~\cite{gentleman_limma:_2005} for implementation details).
+\item \textbf{vsn}: Variance Stabilization Normalization method~\cite{huber_variance_2002}.
+\end{enumerate}
+
+\item Choose whether the method is applied to the entire dataset at once (\texttt{"overall"}) or whether each condition is normalized independently (\texttt{"within conditions"}) (\textit{see} \textbf{Note~\ref{notes:normalization-type}}).
+
+\item Use the \texttt{normalizeFunction()} function to normalize data using the chosen method and its application, as well as any other parameter needed (\textit{see} \textbf{Note~\ref{notes:normalization-normalizefunction}}). It creates a new assay with normalized data:
+\begin{programcode}{Normalization}
+\begin{verbatim}
+obj <- normalizeFunction(obj, 
+                         method = "vsn", 
+                         type = "within conditions")
+\end{verbatim}
+\end{programcode}
+
+\item Compute and display the boxplot before normalization (\textit{see} Fig.~\ref{fig:norm_1}):
+\begin{programcode}{Boxplot before normalization}
+\begin{verbatim}
+omXplore::boxPlot(obj[[length(obj)-1]], conds = grp, pal = pal)
+\end{verbatim}
+\end{programcode}
+
+\item Compute and display the boxplot after normalization (\textit{see} Fig.~\ref{fig:norm_2}):
+\begin{programcode}{Boxplot after normalization}
+\begin{verbatim}
+omXplore::boxPlot(obj[[length(obj)]], conds = grp, pal = pal)
+\end{verbatim}
+\end{programcode}
+
+\item Compare and display the two boxplots, to check whether the normalization behaved as expected\del{ (\textit{see} \textbf{Note~\ref{notes:normalization-boxplot}})}. \add{As the selection and tuning of the normalization method strongly depend on the dataset, no single protocol can be recommended for all situations. Analysts should therefore be familiar with normalization techniques to ensure an appropriate choice.}
+\end{enumerate}
+
+
+
+\subsection{Imputation}
+\label{sec:methods-Imputation}
+
+The goal of the imputation step is to \del{handle}\add{replace} missing values \add{by predicted values. Doing so is often necessary}, as \del{most }\add{many downstream }algorithms \del{which are subsequently used} cannot deal with missing values\del{ (\textit{see} \textbf{Note~\ref{notes:imputation}})}. \add{However, it is important to note that data imputation amounts to create experimental  measurements  based  on  simplifying  mathematical  assumptions  that can be unrealistic and are generally difficult to check. It is thus recommended to avoid imputation whenever possible.}
+
+\begin{enumerate}
+\item With the \texttt{hc\_mvTypePlot2()} function, display a density plot showing the distribution of partially observed values for each condition (\textit{see} Fig.~\ref{fig:imp_1})\del{ (\textit{see} \textbf{Note~\ref{notes:imputation-plot}})}:
+\begin{programcode}{Missing values plot}
+\begin{verbatim}
+hc_mvTypePlot2(obj[[length(obj)]], group = grp, 
+               pattern = pattern, pal = pal)
+\end{verbatim}
+\end{programcode}
+\add{On this plot, the X-axis corresponds to the mean intensity of a peptide in a condition, while the Y-axis indicates the number of observed values for that peptide under the same condition. Usually, it can be observed that the distribution tends to shift towards higher intensity values when fewer missing values are present. This evidences that at least some of the missing values originate from peptides that are nearby or below the lower limit of the mass spectrometer.}
+
+\item Use the \textit{Pirat} method, applied with the \texttt{wrapperPirat()} function (\textit{see} \textbf{Note~\ref{notes:imputation-pirat}}). There is not parameter to tune to use \textit{Pirat}:
+
+
+\begin{programcode}{Imputation}
+\begin{verbatim}
+adjmat <- SummarizedExperiment::rowData(
+  obj[[length(obj)]])$adjacencyMatrix
+obj <- wrapperPirat(data = obj,
+                    adjmat = adjmat)
+\end{verbatim}
+\end{programcode}
+\end{enumerate}
+
+
+
+\subsection{Aggregation}
+\label{sec:methods-Aggregation}
+
+The goal of the aggregation step is to group the peptide-level data into protein-level data (\textit{see} \del{\textbf{Note~\ref{notes:aggregation}} and} \textbf{Note~\ref{notes:aggregation-infos}}). \add{For optimal results in the subsequent differential analysis, it is important to aggregate only after the imputation has been performed.} 
+
+\begin{enumerate}
+\item Choose how shared peptides should be handled. Shared peptides can be ignored (\texttt{No}), handled as specific peptides (\texttt{Yes\_As\_Specific}), or have their intensity redistributed proportionally across the different proteins (\texttt{Yes\_Iterative\_Redistribution} or \texttt{Yes\_Simple\_Redistribution}) (\textit{see} \textbf{Note~\ref{notes:aggregation-sharedpeptides}}). 
+
+\item Choose which peptides should be considered. Either \texttt{"allPeptides"}, or only the \texttt{"topN"} peptides for each protein (\textit{i.e.}, the most abundant peptides), in which case the number of peptide should be specified with the argument \texttt{n}.
+
+\item Choose the function used to quantitatively aggregate the peptide between \texttt{Sum}, \texttt{Mean}, \texttt{Median}, \texttt{medianPolish} or \texttt{robustSummary}.
+
+\item If \texttt{Yes\_Iterative\_Redistribution} or \texttt{Yes\_Simple\_Redistribution} is chosen, chose the data to consider to compute the redistribution coefficient for the shared peptides. Either the whole dataset (\texttt{"Global"}), the condition-wise data (\texttt{"Condition"}) or the sample-wise sample (\texttt{"Sample"}).
+
+\item Run the aggregation \textit{per se}, using the \texttt{RunAggregation()} function with the aforementioned parameters, as well as any other parameter needed\del{ (\textit{see} \textbf{Note~\ref{notes:aggregation-runaggregation}})}:
+\begin{programcode}{Aggregation}
+\begin{verbatim}
+obj <- RunAggregation(
+  obj,
+  adjMatrix = "adjacencyMatrix",
+  includeSharedPeptides = "Yes_Iterative_Redistribution",
+  operator = "Mean",
+  considerPeptides = "allPeptides",
+  ponderation = "Global",
+  max_iter = 500
+)
+\end{verbatim}
+\end{programcode}
+\add{As the selection and tuning of the aggregation methods strongly depend on the dataset, no single protocol can be recommended for all situations. Analysts should therefore be familiar with aggregation techniques to ensure an appropriate choice.}
+
+\item It creates a new assay with aggregated proteins. In some cases, zero peptide may be aggregated into a given (empty) protein (\textit{see} \textbf{Note~\ref{notes:aggregation-filtering}}). Therefore, after aggregation, it is recommended to filter out empty proteins (\textit{see} Subheading~\ref{sec:methods-Filtering}):
+\begin{programcode}{Post-aggregation filtering}
+\begin{verbatim}
+# Filter out empty rows created using the filter previously 
+#created during the peptide filtering
+obj <- filterFeaturesOneSE(object = obj,
+                           i = length(obj),
+                           name = "FilterProt",
+                           filters = list(filter_emptyline))
+\end{verbatim}
+\end{programcode}
+\end{enumerate}
+
+
+
+\subsection{Differential analysis}
+\label{sec:methods-DA}
+\tom{As sketched in the introduction, FDR control is in theory not compatible with the classical approach to differential analysis where one refines a selection of proteins on a volcano plot by setting $p$-value and fold change thresholds~\cite{ebrahimpoor2021inflated}.}
+\add{\del{Conventional differential analysis seeks to refine a selection of proteins on a volcano plot by setting thresholds based on (log) $p$-values and (log) fold changes. This selection procedure does not provide guarantees regarding the FDR~\cite{ebrahimpoor2021inflated}.} However, \textit{post hoc} methods~\cite{GS2011} allow for FDP control. These methods have the property of upper bounding the FDP for \textit{arbitrary, multiple, simultaneous}, and possibly \textit{data-driven} subsets of proteins with statistical confidence. In particular, these FDP bounds are valid for protein selections derived from the visual analysis of a volcano plot. \textit{Post hoc} bounds are also valid for iterative selection on a volcano plot, for example by redefining the threshold after reviewing the \textit{post hoc} bounds from the previous selection.} \nec{j'ai transcrit les notes 28 et 31 ici.} \tom{ok pour moi}
+
+\add{The post hoc bounds are defined following a confidence level parameter $1 - \alpha$, which corresponds to the probability of obtaining an upper bound on the FDP. To approximate the FDR, which is the expected value of the FDP, the level $\alpha$ is set to $0.5$ to correspond to the median of the FDP~\cite{hemerik2024flexible}.} \nec{reprise de la note 29} \tom{ca me va, mais je propose la reformulation suivante: The post hoc bounds are defined following a confidence level parameter $1 - \alpha$, which corresponds to the probability of obtaining an upper bound on the FDP. Considering that (1) $\alpha$ interprets as a quantile of the FDP distribution, and that (2) the FDR reads as the expectation of the FDP distribution; it is possible to define a post hoc bound which behaves similarly to the FDR control by setting $\alpha$ to $0.5$ (\textit{i.e.}, one assumes the median and mean of the FDP distributions are close~\cite{hemerik2024flexible}}). \nec{ok pour la réécriture}. 
+
+\add{The \texttt{sanssouci} package~\cite{sansSouci-package} implements \textit{post hoc} methods developed in~\cite{blanchard20post-hoc}. 
+The default method is called the Simes method. When the number of samples per condition is large enough, a more powerful method can be obtained by a calibration principle introduced in~\cite{blanchard20post-hoc}: it relies on permutations of condition labels to learn the dependence between proteins. By construction, this method is more computationally intensive than the baseline method.
+} \nec{reprise de la note 30} \tom{
+Proposition: 
+The following codes encapsulate functions from the \texttt{sanssouci} package~\cite{sansSouci-package}, which implements two \textit{post hoc} methods: The Simes method is the default method. However, when the number of samples per condition is large enough, a more powerful method can be obtained by a $\lambda$-calibration principle introduced in~\cite{blanchard20post-hoc}: it relies on permutations of condition labels to learn the dependence between proteins. By construction, this method is more computationally intensive than the baseline method, but is make it possible to get the best of the data available (\textit{see} \textbf{Note~\ref{notes:test-B-choice}}). Hereafter, the second method is detailed on a two-condition comparison and examplified
+}
+\del{In this section, we detail the comparison of two conditions only, and we exemplify it} using the C10 vs. RAW contrast (\textit{see} \textbf{Note~\ref{notes:two-groups}}):
+
+\todo{NB: si le texte ci-dessus vous va, il faudra remonter la Note 30 avant la 27 (sachant que la Note 30 est aussi cité après la 29, un peu plus bas, mais que la 28 à complétement disparu}
+\nec{le texte ci -dessus me va. Merci pour la remarque sur l'ordre des notes. }
+
+
+\begin{enumerate}
+\item Select the two conditions between \add{on} which the differential analysis is performed: 
+\begin{programcode}{Select conditions }
+\begin{verbatim}
+indexcond <- which(colData(obj)$Condition %in% c("C10", "RAW"))
+obj_selectcond <- obj[, indexcond]
+\end{verbatim}
+\end{programcode}
+
+%% A partir d'ici, sanssouci
+\item Create a \texttt{sanssouci} object \del{(\textit{see} \textbf{Note~\ref{notes:exp-posthoc}})} %and~\ref{notes:exp-sanssouci}
+with the \texttt{sanssouci4DT()} function:
+\begin{programcode}{Create a sanssouci object}
+\begin{verbatim}
+sanssouci_obj <- sanssouci4DT(obj_selectcond)
+\end{verbatim}
+\end{programcode}
+
+\item Set the parameters: the error level \texttt{alpha = 0.5}\add{, so that the median quantile of the FDP is considered} (\textit{see} \textbf{Note~\ref{notes:alpha}}), the number of permutations \texttt{B = 1000}, and the statistical test function \texttt{rowTestFUN = rowWelchTests} (\textit{see} \textbf{Note~\ref{notes:test-B-choice}}).
+Then, prepare the volcano plot using the \texttt{fit} function of the \texttt{sanssouci} package: 
+\begin{programcode}{Prepare the volcano plot}
+\begin{verbatim}
+sanssouci_obj <- fit(sanssouci_obj, alpha = 0.5, 
+                     rowTestFUN = rowWelchTests, B = 1000)
+\end{verbatim}
+\end{programcode}
+
+\item The $p$-values and log fold changes can be retrieved using the \texttt{pValues(sanssouci\_obj)} and \texttt{foldChanges(sanssouci\_obj)} functions, respectively.
+
+\item Define thresholds on $p$-values and on log fold-changes:
+\begin{programcode}{Define volcano plot thresholds}
+\begin{verbatim}
+pval_threshold <- 0.01
+logFC_threshold <- 0.04
+\end{verbatim}
+\end{programcode}
+
+\item Display the volcano plot and the protein selection according to the thresholds chosen (\textit{see} Fig.~\ref{fig:VP}):
+\begin{programcode}{Plot volcanoplot}
+\begin{verbatim}
+volcanoPlot(sanssouci_obj,  
+            pval_thr = pval_threshold, 
+            logfc_thr = logFC_threshold, 
+            interactive = FALSE)
+\end{verbatim}
+\end{programcode}
+
+% \pierre{Suggestion pour le package: `sanssouci\_obj` pourrait être d'une classe particulière `sanssouci4DT` (?), ce qui permettrait d'avoir une méthode `volcanoPlot.sanssouci4DT` à la place d'une fonction
+% `VolcanoPlot\_ss4DT`}/
+
+\item Iteratively refine the thresholds' selection as desired\del{ (\textit{see} \textbf{Note~\ref{notes:thr-choice}})} by re-running the two previous steps while changing \texttt{pval\_threshold} and \texttt{logFC\_threshold} accordingly.
+\item Save the chosen protein selection in the QFeatures object (\textit{see} \textbf{Note~\ref{notes:export-FDP}})  with the \texttt{export2dapartoolshed()} function:
+\begin{programcode}{Stored selections in QFeatures object}
+\begin{verbatim}
+obj <- export2dapartoolshed(sanssouci_obj, 
+                qfeature_obj = obj, 
+                pval_thr = pval_threshold, 
+                logfc_thr = logFC_threshold)
+\end{verbatim}
+\end{programcode}
+
+\end{enumerate}
+

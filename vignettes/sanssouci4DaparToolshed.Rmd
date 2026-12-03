@@ -403,7 +403,7 @@ The default method is called the Simes method. When the number of samples per co
 
 ### Initialisation of SansSouci object
 
-The first step is to init a `SansSouci` object. More precisely, we init a `SansSouci4DT` object which provide a `SansSouci` object for the `DaparToolshed` pipeline described in this vignette. 
+The first step is to init a `SansSouci` object. More precisely, we init a `sanssouci4DT` object which provide a `SansSouci` object for the `DaparToolshed` pipeline described in this vignette. 
 
 ```{r}
 if (!require(sanssouci4DaparToolshed)) {
@@ -416,7 +416,7 @@ if (!require(sanssouci)) {
 }
 library(sanssouci)
 
-sanssouci_object <- SansSouci4DT(obj_selectcond)
+sanssouci_object <- sanssouci4DT(obj_selectcond)
 ```
 
 ### Hypothesis testing and post hoc calibration 
@@ -477,7 +477,7 @@ You can iteratively refine the thresholds as many times as necessary. The statis
 
 ### Extraction of selected proteins
 
-You can save the selection in the `QFeatures` object with the `export2dapartoolshed` function. Please use the fitted `SansSouci4DT` object and provide the thresholds on p-values and log fold change. 
+You can save the selection in the `QFeatures` object with the `export2dapartoolshed` function. Please use the fitted `sanssouci4DT` object and provide the thresholds on p-values and log fold change. 
 
 ```{r}
 obj_selectcond <- export2dapartoolshed(

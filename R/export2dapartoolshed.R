@@ -1,12 +1,12 @@
 #' @title Extract selection and post hoc bound to QFeature object
 #'
 #' @description
-#' Extract selection and post hoc bound form a `SansSouci4DT` object to either a
+#' Extract selection and post hoc bound form a `sanssouci4DT` object to either a
 #' `data.frame` a `QFeatures`.
 #' This function can be executed multiple times on a given `QFeatures` with
 #' different thresholds.
 #'
-#' @param sanssouci_obj An object of class `SansSouci4DT` which must be
+#' @param sanssouci_obj An object of class `sanssouci4DT` which must be
 #' calibrated (see sanssouci::fit function).
 #' @param pval_thr A `numeric(1)`, threshold on pvalues.
 #' @param logfc_thr A `numeric(1)`, threshold on log Fold Change.
@@ -61,7 +61,7 @@
 #' rownames(coldata) <- coldata$quantCols
 #' SummarizedExperiment::colData(obj) <- coldata
 #'
-#' ss_obj <- SansSouci4DT(obj)
+#' ss_obj <- sanssouci4DT(obj)
 #' ss_obj <- sanssouci::fit(ss_obj, alpha = 0.5)
 #'
 #' res <- export2dapartoolshed(ss_obj, 0.1, 0.5, qfeature_obj = obj)
@@ -72,7 +72,7 @@ export2dapartoolshed <- function(sanssouci_obj, pval_thr,
 
 #' @rdname export2dapartoolshed
 #' @exportS3Method
-export2dapartoolshed.SansSouci4DT <- function(sanssouci_obj, pval_thr,
+export2dapartoolshed.sanssouci4DT <- function(sanssouci_obj, pval_thr,
                                               logfc_thr, qfeature_obj = NULL) {
   if (missing(pval_thr)) {
     stop("'pval_thr' is required.")
@@ -209,7 +209,7 @@ export2dapartoolshed.SansSouci4DT <- function(sanssouci_obj, pval_thr,
 #' rownames(coldata) <- coldata$quantCols
 #' SummarizedExperiment::colData(obj) <- coldata
 #'
-#' ss_obj <- SansSouci4DT(obj)
+#' ss_obj <- sanssouci4DT(obj)
 #' ss_obj <- sanssouci::fit(ss_obj, alpha = 0.5, B = 0)
 #' obj <- export2dapartoolshed(ss_obj, 0.1, 0.5, obj)
 #' getPostHocBound(obj, "sel_1")

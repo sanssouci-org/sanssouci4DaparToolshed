@@ -13,7 +13,7 @@
 #' vector is invalid.
 #'
 #' @author Nicolas Enjalbert Courrech from package sanssouci
-categCheck <- function(categ, n) {
+.check_groups <- function(categ, n) {
   name <- as.character(substitute(categ))
   if (length(categ) != n) {
     stop(name, " should be of length ", n, ", not ", length(categ))
@@ -27,16 +27,16 @@ categCheck <- function(categ, n) {
   }
 }
 
-#' Add "SansSouci4DT" class to a "SansSouci" object
+#' Add "sanssouci4DT" class to a "sanssouci_data" object
 #'
-#' @param x a `SansSouci` object
+#' @param x a `sanssouci_data` object
 #'
-#' @returns a `SansSouci4DT` object
+#' @returns a `sanssouci4DT` object
 #'
 #' @author Nicolas Enjalbert Courrech
 #' @keywords internal
-as.SansSouci4DT <- function(x) {
-  stopifnot(inherits(x, "SansSouci"))
-  class(x) <- c("SansSouci4DT", class(x))
+as.sanssouci4DT <- function(x) {
+  stopifnot(inherits(x, "sanssouci_data"))
+  class(x) <- c("sanssouci4DT", class(x))
   return(x)
 }

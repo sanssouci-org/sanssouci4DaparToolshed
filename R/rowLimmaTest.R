@@ -44,7 +44,7 @@ rowLimmaTest <- function(X, categ, alternative = c("two.sided")) {
     p.value <- as.vector(p.value)
     logFC <- as.vector(logFC)
   }
-  return(list(p.value = p.value, estimate = logFC))
+  return(list(p_value = p.value, estimate = logFC))
 }
 
 #' @title Wrapper of limma Differential Expression Analysis pipeline
@@ -72,7 +72,7 @@ rowLimmaTest <- function(X, categ, alternative = c("two.sided")) {
 #' res <- limmaAnalyses(Y, groups)
 #'
 limmaAnalyses <- function(Y, groups) {
-  categCheck(groups, ncol(Y))
+  .check_groups(groups, ncol(Y))
   groups <- as.factor(groups)
   # Create design matrix with no intercepts
   design.matrix <- stats::model.matrix(~ 0 + groups)

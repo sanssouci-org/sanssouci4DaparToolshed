@@ -22,7 +22,7 @@ coldata <- data.frame(
 rownames(coldata) <- coldata$quantCols
 SummarizedExperiment::colData(qfeature_obj) <- coldata
 
-sanssouci_init <- SansSouci4DT(qfeature_obj)
+sanssouci_init <- sanssouci4DT(qfeature_obj)
 
 B <- 0
 sanssouci_obj <- fit(sanssouci_init, B = B, alpha = 0.5)

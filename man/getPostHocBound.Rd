@@ -46,7 +46,7 @@ coldata <- data.frame(
 rownames(coldata) <- coldata$quantCols
 SummarizedExperiment::colData(obj) <- coldata
 
-ss_obj <- SansSouci4DT(obj)
+ss_obj <- sanssouci4DT(obj)
 ss_obj <- sanssouci::fit(ss_obj, alpha = 0.5, B = 0)
 obj <- export2dapartoolshed(ss_obj, 0.1, 0.5, obj)
 getPostHocBound(obj, "sel_1")
