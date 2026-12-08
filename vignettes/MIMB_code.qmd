@@ -464,14 +464,14 @@ logFC_threshold <- 0.04
 \item Display the volcano plot and the protein selection according to the thresholds chosen (\textit{see} Fig.~\ref{fig:VP}):
 \begin{programcode}{Plot volcanoplot}
 \begin{verbatim}
-volcanoPlot(sanssouci_obj,  
+volcano_plot(sanssouci_obj,  
             pval_thr = pval_threshold, 
             logfc_thr = logFC_threshold, 
             interactive = FALSE)
 \end{verbatim}
 \end{programcode}
 
-% \pierre{Suggestion pour le package: `sanssouci\_obj` pourrait être d'une classe particulière `sanssouci4DT` (?), ce qui permettrait d'avoir une méthode `volcanoPlot.sanssouci4DT` à la place d'une fonction
+% \pierre{Suggestion pour le package: `sanssouci\_obj` pourrait être d'une classe particulière `sanssouci4DT` (?), ce qui permettrait d'avoir une méthode `volcano_plot.sanssouci4DT` à la place d'une fonction
 % `VolcanoPlot\_ss4DT`}/
 
 \item Iteratively refine the thresholds' selection as desired\del{ (\textit{see} \textbf{Note~\ref{notes:thr-choice}})} by re-running the two previous steps while changing \texttt{pval\_threshold} and \texttt{logFC\_threshold} accordingly.

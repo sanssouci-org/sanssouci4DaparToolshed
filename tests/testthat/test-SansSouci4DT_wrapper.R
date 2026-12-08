@@ -21,10 +21,10 @@ test_that("unit test of sanssouci4DT()", {
 
   res <- sanssouci4DT(obj)
 
-  expect_is(res, "SansSouci")
+  expect_is(res, "sanssouci_data")
   expect_is(res, "sanssouci4DT")
-  expect_equal(length(res), 3)
-  expect_true(all(res$input$Y == numdata[, -5]))
+  expect_equal(length(res), 17)
+  expect_true(all(get_y(res) == numdata[, -5]))
 
   expect_error(sanssouci4DT())
   expect_error(sanssouci4DT(obj[[1]]))

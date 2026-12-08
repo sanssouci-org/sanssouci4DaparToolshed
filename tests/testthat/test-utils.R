@@ -18,8 +18,10 @@ test_that("Sanity checks of '.check_groups' throw errors when expected to", {
 })
 
 test_that("UT for as.sanssouci4DT", {
-  ss_obj <- sanssouci::SansSouciSim(m = 10, pi0 = 1, n = 5, rho = 1)
+  ss_obj <- suppressMessages(
+    sanssouci::new_sanssouci_data(Y = matrix(rnorm(10), ncol = 2))
+  )
   ss4DT_obj <- as.sanssouci4DT(ss_obj)
-  expect_equal(class(ss4DT_obj), c("sanssouci4DT", "SansSouci"))
+  expect_equal(class(ss4DT_obj), c("sanssouci4DT", "sanssouci_data"))
   expect_error(as.sanssouci4DT(1))
 })

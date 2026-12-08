@@ -4,7 +4,7 @@
 \alias{recommendation_n_permutations}
 \title{Recommended value for B}
 \usage{
-recommendation_n_permutations(group)
+recommendation_n_permutations(groups)
 }
 \arguments{
 \item{group}{A vector of '1' and '0}

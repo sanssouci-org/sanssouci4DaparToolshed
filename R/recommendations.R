@@ -18,10 +18,11 @@
 #' @examples
 #' recommendation_n_permutations(rep(c("1", "0"), times = c(10, 4)))
 #'
-recommendation_n_permutations <- function(group) {
-  .check_groups(group, length(group))
-  n <- length(group)
-  n1 <- sum(as.character(group) == "1")
+recommendation_n_permutations <- function(groups) {
+  .check_groups(groups, length(groups))
+  n <- length(groups)
+  n1 <- sum(as.character(groups) == "1")
+  min_n_groups <- min(n1, n-n1)
   if(min_n_groups < 10) {
     return(0)
   } else {
@@ -44,7 +45,7 @@ recommendation_n_permutations <- function(group) {
 recommendation_test <- function(groups) {
   .check_groups(groups, length(groups))
   n <- length(groups)
-  n1 <- sum(groups)
+  n1 <- sum(as.character(groups) == "1")
   min_n_groups <- min(n1, n-n1)
   if(min_n_groups < 10) {
     return(rowLimmaTest)

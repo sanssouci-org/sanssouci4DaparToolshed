@@ -9,9 +9,9 @@ test_that("unit test of rowLimmaTest() : good use", {
 
   expect_true(is.list(res))
   expect_equal(length(res), 2)
-  expect_equal(names(res), c("p.value", "estimate"))
-  expect_equal(length(res$p.value), length(res$estimate))
-  expect_equal(length(res$p.value), p)
+  expect_equal(names(res), c("p_value", "estimate"))
+  expect_equal(length(res$p_value), length(res$estimate))
+  expect_equal(length(res$p_value), p)
 
   # for permuted design
   B <- 7
@@ -19,9 +19,9 @@ test_that("unit test of rowLimmaTest() : good use", {
   res <- rowLimmaTest(Y, null_groups)
   expect_true(is.list(res))
   expect_equal(length(res), 2)
-  expect_equal(names(res), c("p.value", "estimate"))
-  expect_equal(dim(res$p.value), dim(res$estimate))
-  expect_equal(dim(res$p.value), c(p, B))
+  expect_equal(names(res), c("p_value", "estimate"))
+  expect_equal(dim(res$p_value), dim(res$estimate))
+  expect_equal(dim(res$p_value), c(p, B))
 })
 
 test_that("unit test of rowLimmaTest() : bad use", {
@@ -121,7 +121,7 @@ test_that("Consistance with Limma analyses", {
   expect_equal(as.vector(res$p.values), as.vector(res_eb$p.value))
   expect_equal(as.vector(res$logFC), as.vector(res_eb$coefficients))
 
-  expect_equal(as.vector(res_row$p.value), as.vector(res_eb$p.value))
+  expect_equal(as.vector(res_row$p_value), as.vector(res_eb$p.value))
   expect_equal(as.vector(res_row$estimate), as.vector(res_eb$coefficients))
 
   B <- 3
@@ -142,7 +142,7 @@ test_that("Consistance with Limma analyses", {
     # make test
     res_eb <- limma::eBayes(res_fit)
 
-    expect_equal(as.vector(res_row_B$p.value[, 1]), as.vector(res_eb$p.value))
+    expect_equal(as.vector(res_row_B$p_value[, 1]), as.vector(res_eb$p.value))
     expect_equal(as.vector(res_row_B$estimate[, 1]),
                  as.vector(res_eb$coefficients))
   }
