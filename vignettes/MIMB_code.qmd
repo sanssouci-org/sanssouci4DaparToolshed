@@ -438,7 +438,8 @@ obj_selectcond <- obj[, indexcond]
 with the \texttt{sanssouci4DT()} function:
 
 ```{r create-a-sanssouci-object}
-sanssouci_obj <- sanssouci4DT(obj_selectcond)
+sanssouci_obj <- sanssouci4DT(obj_selectcond,
+                              row_test_fun = row_welch_tests)
 ```
 
 
@@ -446,8 +447,9 @@ sanssouci_obj <- sanssouci4DT(obj_selectcond)
 Then, prepare the volcano plot using the \texttt{fit} function of the \texttt{sanssouci} package: 
 
 ```{r prepare-the-volcano-plot}
-sanssouci_obj <- fit(sanssouci_obj, alpha = 0.5, 
-                     rowTestFUN = row_welch_tests, B = 1000)
+ref_family <- fit(sanssouci_obj, alpha = 0.5,
+                     method = "lambda-calibration",
+                     n_permutations = 1000)
 ```
 
 
@@ -465,9 +467,10 @@ logFC_threshold <- 0.04
 
 ```{r plot-volcanoplot}
 volcano_plot(sanssouci_obj,  
-            pval_thr = pval_threshold, 
-            logfc_thr = logFC_threshold, 
-            interactive = FALSE)
+             ref_family_obj = ref_family, 
+             pval_thr = pval_threshold, 
+             logfc_thr = logFC_threshold, 
+             interactive = FALSE)
 ```
 
 
@@ -479,6 +482,7 @@ volcano_plot(sanssouci_obj,
 
 ```{r stored-selections-in-qfeatures-object}
 obj <- export2dapartoolshed(sanssouci_obj, 
+                            ref_family_obj = ref_family,
                 qfeature_obj = obj, 
                 pval_thr = pval_threshold, 
                 logfc_thr = logFC_threshold)
