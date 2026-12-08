@@ -47,7 +47,7 @@ test_that("Unit/fctal test of export2dapartoolshed : good", {
   ))
   
   sanssouci_init_tmp <- sanssouci_init
-  rownames(sanssouci_init$Y) <- NULL
+  rownames(sanssouci_init_tmp$Y) <- NULL
   res2 <- export2dapartoolshed(
     sanssouci_init_tmp, 
     ref_fam_obj,
@@ -55,7 +55,7 @@ test_that("Unit/fctal test of export2dapartoolshed : good", {
     logfc_thr = logFC_thr
   )
   
-  expect_equal(res2$name_prot, paste("Prot", seq_len(10), sep = ""))
+  expect_equal(res2$name_prot, seq(10))
   
   expect_equal(dim(res), c(nb_prot, 4))
   expect_equal(res$name_prot, numdata$names)
@@ -73,7 +73,7 @@ test_that("Unit/fctal test of export2dapartoolshed : good", {
   expect_equal(as.vector(res$sel_1), as.vector(S * 1))
   
   expect_equal(attr(res, "nb_permutation"), B)
-  expect_equal(attr(res, "row_test_fun"), "row_welch_tests")
+  expect_equal(attr(res, "row_test_fun"), "rowLimmaTest")
   
   expect_equal(
     attributes(res$sel_1),
@@ -119,7 +119,7 @@ test_that("Unit/fctal test of export2dapartoolshed : good", {
   expect_equal(as.vector(res$sel_1), as.vector(S * 1))
   
   expect_equal(attr(res, "nb_permutation"), B)
-  expect_equal(attr(res, "row_test_fun"), "row_welch_tests")
+  expect_equal(attr(res, "row_test_fun"), "rowLimmaTest")
   
   expect_equal(
     attributes(res$sel_1),
@@ -164,7 +164,7 @@ test_that("Unit/fctal test of export2dapartoolshed : good", {
   expect_equal(as.vector(res$sel_1), as.vector(S * 1))
   
   expect_equal(attr(res, "nb_permutation"), B)
-  expect_equal(attr(res, "row_test_fun"), "row_welch_tests")
+  expect_equal(attr(res, "row_test_fun"), "rowLimmaTest")
   
   expect_equal(
     attributes(res$sel_1),
@@ -316,7 +316,7 @@ test_that("Unit test of export2dapartoolshed : errors", {
       qfeature_obj = res1,
       logfc_thr = 1
     ),
-    regexp = "Test function used must be  rowWelchTests as previously saved."
+    regexp = "Test function used must be  rowLimmaTest as previously saved."
   )
 })
 

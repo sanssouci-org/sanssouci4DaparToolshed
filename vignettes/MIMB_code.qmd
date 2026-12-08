@@ -25,16 +25,16 @@ format: html
     \item \add{Install the BioConductor package, version $\geq 3.24$, if not already installed. \tom{Je ne suis pas sur que la phrase qui suit soit nécessaire, mais si vous voulez la garder, je la transformerais bien en footenote (sans provoc' à l'éditeur!)} \manon{Effectivement je pense que le passage qui suit passerait mieux en note} The \texttt{BiocManager::version()} function returns the version of bioconductor currently installed; and the \texttt{BiocManager::install()} function can install a specific bioconductor version.}
 \end{enumerate}
 
-\begin{programcode}{Bioconductor installation}
-\begin{verbatim}
+
+```{r bioconductor-installation}
 if (!requireNamespace("BiocManager", quietly = TRUE)){
     install.packages("BiocManager")
 }
 if(BiocManager::version() <= "3.24"){
   BiocManager::install(version = "3.24")
 }
-\end{verbatim}
-\end{programcode}
+```
+
 
 \begin{enumerate}
     \setcounter{enumi}{1}
@@ -47,8 +47,8 @@ if(BiocManager::version() <= "3.24"){
 Install these packages from the BioConductor (\texttt{DaparToolshed} and \texttt{omXplore}) or from their GitHub repositories (\texttt{sanssouci} and \texttt{sanssouci4DaparToolshed}):
 \end{enumerate}
 
-\begin{programcode}{Package installation}
-\begin{verbatim}
+
+```{r package-installation}
 
 BiocManager::install("DaparToolshed")
 BiocManager::install("omXplore")
@@ -57,23 +57,23 @@ BiocManager::install("Pirat")
 install.packages("pak")
 pak::pak("sanssouci-org/sanssouci")
 pak::pak("sanssouci-org/sanssouci4DaparToolshed")
-\end{verbatim}
-\end{programcode}
+```
+
 
 \begin{enumerate}
     \setcounter{enumi}{2}
     \item Load the\add{se} packages in the \add{R }environment: 
 \end{enumerate}
 
-\begin{programcode}{Package loading}
-\begin{verbatim}
+
+```{r package-loading}
 library(DaparToolshed)
 library(Pirat)
 library(omXplore)
 library(sanssouci)
 library(sanssouci4DaparToolshed)
-\end{verbatim}
-\end{programcode}
+```
+
 
 \nec{j'ai ajouté le chargement de Pirat comme demandé par le reviewer. }\tom{ok merci. Je pense que Manon ne l'avait pas mis car elle anticipé sur la release du package, et désormais le chargement est auto avec DaparToolshed. La question est: est-ce qu'on le garde ou on laisse comme c'était mais qu'on l'explique à Martin?} \manon{Faudra vérifier si avec le passage sur le Bioc ça fonctionne sans (et peut être que même l'installation manuelle de Pirat ne serait plus d'actualité, à voir) } \manon{Après vérification, le chargement n'est pas obligatoire mais l'installation l'est, donc autant garder les deux}
 
@@ -88,8 +88,8 @@ The data must be provided as a tabulated file in which each row corresponds to a
 This protocol can be applied using any data, yet for illustration purpose, it relies on a public dataset, namely an extract of the \textit{dou2019\_mouse} dataset~\cite{dou2019_mousedata} from the \texttt{scpdata} package~\cite{vanderaa2023_scp_analysis,vanderaa2021_replication_scp}. It contains 15,492 peptides and 72 samples, equally divided into 3 conditions ("C10", "SVEC" and "RAW"). Since this dataset is not provided in the format described above, it must be transformed accordingly beforehand. The transformations applied are the following, on a subset only (\textit{see} \textbf{Note~\ref{notes:dataformat-nbspeptides}}): 
 
 
-\begin{programcode}{Import data}
-\begin{verbatim}
+
+```{r import-data}
 BiocManager::install("scpdata")
 library(scpdata)
 
@@ -125,8 +125,8 @@ colnames(quantdta) <- gsub(".", "_", colnames(quantdta),
 
 # Keep only the first 1000 peptides
 quantdta <- quantdta[1:1000,]
-\end{verbatim}
-\end{programcode}
+```
+
 
 \section{Methods}
 \label{sec:methods}
@@ -139,12 +139,12 @@ quantdta <- quantdta[1:1000,]
 
 \item Create a data frame containing information about the experimental design using the \texttt{createSampleinfo()} function (\textit{see} \textbf{Note~\ref{notes:import-sampleinfos}}):
 
-\begin{programcode}{Sample infos}
-\begin{verbatim}
+
+```{r sample-infos}
 sampledta <- createSampleinfo(samplename, condnames,
                               order = TRUE)
-\end{verbatim}
-\end{programcode}
+```
+
 
 \item Use the \texttt{createQFeatures()} function to import a dataset into a \texttt{QFeatures} object: 
 \begin{enumerate}
@@ -160,8 +160,8 @@ sampledta <- createSampleinfo(samplename, condnames,
 
 \item Depending on the dataset, additional arguments may need to be specified (\textit{see} \textbf{Note~\ref{notes:import-addparam}}).
 \end{enumerate}
-\begin{programcode}{Import data}
-\begin{verbatim}
+
+```{r import-data-2}
 obj <- createQFeatures(data = quantdta,
                        indQData = 1:72,
                        sample = sampledta,
@@ -169,8 +169,8 @@ obj <- createQFeatures(data = quantdta,
                        keyId = "sequence",
                        parentProtId = "DatabaseAccess",
                        logData = TRUE)
-\end{verbatim}
-\end{programcode}
+```
+
 
 \item As a result, a \texttt{QFeatures} object is created. It contains one \texttt{SummarizedExperiment}, called {"Convert"} (\textit{see} \textbf{Note~\ref{notes:import-qfeatures}}), for which a quantitative data tag for each quantitative value has been automatically generated (\textit{see} \textbf{Note~\ref{notes:import-tagsinfo}}).
 \end{enumerate}
@@ -190,8 +190,8 @@ The goal of the filtering step is to remove peptides that are not relevant for t
 \end{itemize}
  They show the number of rows containing a given number of the chosen quantitative data tag, on all samples and within each condition, respectively (\textit{see} Fig.~\ref{fig:filt_1} and~\ref{fig:filt_2}):
 
-\begin{programcode}{Visualization plots}
-\begin{verbatim}
+
+```{r visualization-plots}
 pal <- unique(GetColorsForConditions(design_qf(obj)$Condition))
 pattern <- c("Missing MEC", "Missing POV")
 grp <- design_qf(obj)$Condition
@@ -204,8 +204,8 @@ metacellPerLinesHistoPerCondition_HC(obj[[length(obj)]],
                                      group = grp,
                                      pattern = pattern, 
                                      pal = pal)
-\end{verbatim}
-\end{programcode}
+```
+
 
 \item To create filters based on quantitative data tags (\textit{see} \textbf{Note~\ref{notes:filtering-tagsaccess}}), use the \texttt{FunctionFilter()} function:
 
@@ -220,8 +220,8 @@ metacellPerLinesHistoPerCondition_HC(obj[[length(obj)]],
 \item If needed, specify additional parameters (\textit{see} \textbf{Note~\ref{notes:filtering-tagsotherparam}}). 
 \end{enumerate}
 
-\begin{programcode}{Create tag filters}
-\begin{verbatim}
+
+```{r create-tag-filters}
 # Create filter to remove empty rows
 filter_emptyline <- FunctionFilter(
   "qMetacellWholeLine",
@@ -238,26 +238,26 @@ filter_manyNA <- FunctionFilter(
   percent = TRUE,
   th = 0.8,
   operator = ">")
-\end{verbatim}
-\end{programcode}
+```
+
 
 \item To create filters based on other metadata (\textit{see} \textbf{Note~\ref{notes:filtering-metadataaccess}}), use the \texttt{VariableFilter()} function from the \texttt{QFeatures} package, as described in its user manual~\cite{gatto_qfeatures_2025}:% (\textit{see} \textbf{Note~\ref{notes:filtering-variablefilter}}): 
 
-\begin{programcode}{Create metadata filters}
-\begin{verbatim}
+
+```{r create-metadata-filters}
  # Create filter to remove contaminants
 filter_contaminant <- QFeatures::VariableFilter(
   field = "isContaminant",
   value = "TRUE",
   condition = "==",
   not = TRUE)
-\end{verbatim}
-\end{programcode}
+```
+
 
 \item Apply all created filters using the \texttt{filterFeaturesOneSE()} function \del{(\textit{see} \textbf{Note~\ref{notes:filtering-filtering}})} When doing so, keep in mind that filters are applied iteratively to the dataset, in the same order as they are specified in the list. It creates a new assay with the filtered peptides:
 
-\begin{programcode}{Filtering}
-\begin{verbatim}
+
+```{r filtering}
 filter_list <- list(filter_emptyline,
                     filter_manyNA,
                     filter_contaminant)
@@ -265,23 +265,23 @@ obj <- filterFeaturesOneSE(object = obj,
                            i = length(obj),
                            name = "Filtered",
                            filters = filter_list)
-\end{verbatim}
-\end{programcode}
+```
+
 
 \item Following filtering, it is \del{advised}\add{possible} to remove proteins that no longer have at least one associated peptide\del{ (\textit{see} \textbf{Note~\ref{notes:filtering-rmmatrix}})}\add{. It is not mandatory, however, it can efficiently speed up the subsequent aggregation step, as there will be less proteins in the adjacency matrix to consider}. The peptide-to-protein relationship is encoded through an adjacency matrix, which must therefore be modified:
 \end{enumerate}
 
 
-\begin{programcode}{Filter adjacency matrix}
-\begin{verbatim}
+
+```{r filter-adjacency-matrix}
 # Get adjacency matrix
 X <- QFeatures::adjacencyMatrix(obj[[length(obj)]])
 # Remove proteins with no associated peptides
 SummarizedExperiment::rowData(
   obj[[length(obj)]]
 )$adjacencyMatrix <- X[, -which(Matrix::colSums(X) == 0)]
-\end{verbatim}
-\end{programcode}
+```
+
 
 \subsection{Normalization}
 \label{sec:methods-Normalization}
@@ -303,27 +303,27 @@ The goal of the normalization step is to reduce biases introduced at any prelimi
 \item Choose whether the method is applied to the entire dataset at once (\texttt{"overall"}) or whether each condition is normalized independently (\texttt{"within conditions"}) (\textit{see} \textbf{Note~\ref{notes:normalization-type}}).
 
 \item Use the \texttt{normalizeFunction()} function to normalize data using the chosen method and its application, as well as any other parameter needed (\textit{see} \textbf{Note~\ref{notes:normalization-normalizefunction}}). It creates a new assay with normalized data:
-\begin{programcode}{Normalization}
-\begin{verbatim}
+
+```{r normalization}
 obj <- normalizeFunction(obj, 
                          method = "vsn", 
                          type = "within conditions")
-\end{verbatim}
-\end{programcode}
+```
+
 
 \item Compute and display the boxplot before normalization (\textit{see} Fig.~\ref{fig:norm_1}):
-\begin{programcode}{Boxplot before normalization}
-\begin{verbatim}
+
+```{r boxplot-before-normalization}
 omXplore::boxPlot(obj[[length(obj)-1]], conds = grp, pal = pal)
-\end{verbatim}
-\end{programcode}
+```
+
 
 \item Compute and display the boxplot after normalization (\textit{see} Fig.~\ref{fig:norm_2}):
-\begin{programcode}{Boxplot after normalization}
-\begin{verbatim}
+
+```{r boxplot-after-normalization}
 omXplore::boxPlot(obj[[length(obj)]], conds = grp, pal = pal)
-\end{verbatim}
-\end{programcode}
+```
+
 
 \item Compare and display the two boxplots, to check whether the normalization behaved as expected\del{ (\textit{see} \textbf{Note~\ref{notes:normalization-boxplot}})}. \add{As the selection and tuning of the normalization method strongly depend on the dataset, no single protocol can be recommended for all situations. Analysts should therefore be familiar with normalization techniques to ensure an appropriate choice.}
 \end{enumerate}
@@ -337,25 +337,25 @@ The goal of the imputation step is to \del{handle}\add{replace} missing values \
 
 \begin{enumerate}
 \item With the \texttt{hc\_mvTypePlot2()} function, display a density plot showing the distribution of partially observed values for each condition (\textit{see} Fig.~\ref{fig:imp_1})\del{ (\textit{see} \textbf{Note~\ref{notes:imputation-plot}})}:
-\begin{programcode}{Missing values plot}
-\begin{verbatim}
+
+```{r missing-values-plot}
 hc_mvTypePlot2(obj[[length(obj)]], group = grp, 
                pattern = pattern, pal = pal)
-\end{verbatim}
-\end{programcode}
+```
+
 \add{On this plot, the X-axis corresponds to the mean intensity of a peptide in a condition, while the Y-axis indicates the number of observed values for that peptide under the same condition. Usually, it can be observed that the distribution tends to shift towards higher intensity values when fewer missing values are present. This evidences that at least some of the missing values originate from peptides that are nearby or below the lower limit of the mass spectrometer.}
 
 \item Use the \textit{Pirat} method, applied with the \texttt{wrapperPirat()} function (\textit{see} \textbf{Note~\ref{notes:imputation-pirat}}). There is not parameter to tune to use \textit{Pirat}:
 
 
-\begin{programcode}{Imputation}
-\begin{verbatim}
+
+```{r imputation}
 adjmat <- SummarizedExperiment::rowData(
   obj[[length(obj)]])$adjacencyMatrix
 obj <- wrapperPirat(data = obj,
                     adjmat = adjmat)
-\end{verbatim}
-\end{programcode}
+```
+
 \end{enumerate}
 
 
@@ -375,8 +375,8 @@ The goal of the aggregation step is to group the peptide-level data into protein
 \item If \texttt{Yes\_Iterative\_Redistribution} or \texttt{Yes\_Simple\_Redistribution} is chosen, chose the data to consider to compute the redistribution coefficient for the shared peptides. Either the whole dataset (\texttt{"Global"}), the condition-wise data (\texttt{"Condition"}) or the sample-wise sample (\texttt{"Sample"}).
 
 \item Run the aggregation \textit{per se}, using the \texttt{RunAggregation()} function with the aforementioned parameters, as well as any other parameter needed\del{ (\textit{see} \textbf{Note~\ref{notes:aggregation-runaggregation}})}:
-\begin{programcode}{Aggregation}
-\begin{verbatim}
+
+```{r aggregation}
 obj <- RunAggregation(
   obj,
   adjMatrix = "adjacencyMatrix",
@@ -386,21 +386,21 @@ obj <- RunAggregation(
   ponderation = "Global",
   max_iter = 500
 )
-\end{verbatim}
-\end{programcode}
+```
+
 \add{As the selection and tuning of the aggregation methods strongly depend on the dataset, no single protocol can be recommended for all situations. Analysts should therefore be familiar with aggregation techniques to ensure an appropriate choice.}
 
 \item It creates a new assay with aggregated proteins. In some cases, zero peptide may be aggregated into a given (empty) protein (\textit{see} \textbf{Note~\ref{notes:aggregation-filtering}}). Therefore, after aggregation, it is recommended to filter out empty proteins (\textit{see} Subheading~\ref{sec:methods-Filtering}):
-\begin{programcode}{Post-aggregation filtering}
-\begin{verbatim}
+
+```{r post-aggregation-filtering}
 # Filter out empty rows created using the filter previously 
 #created during the peptide filtering
 obj <- filterFeaturesOneSE(object = obj,
                            i = length(obj),
                            name = "FilterProt",
                            filters = list(filter_emptyline))
-\end{verbatim}
-\end{programcode}
+```
+
 \end{enumerate}
 
 
@@ -426,64 +426,64 @@ The following codes encapsulate functions from the \texttt{sanssouci} package~\c
 
 \begin{enumerate}
 \item Select the two conditions between \add{on} which the differential analysis is performed: 
-\begin{programcode}{Select conditions }
-\begin{verbatim}
+
+```{r select-conditions}
 indexcond <- which(colData(obj)$Condition %in% c("C10", "RAW"))
 obj_selectcond <- obj[, indexcond]
-\end{verbatim}
-\end{programcode}
+```
+
 
 %% A partir d'ici, sanssouci
 \item Create a \texttt{sanssouci} object \del{(\textit{see} \textbf{Note~\ref{notes:exp-posthoc}})} %and~\ref{notes:exp-sanssouci}
 with the \texttt{sanssouci4DT()} function:
-\begin{programcode}{Create a sanssouci object}
-\begin{verbatim}
-sanssouci_obj <- sanssouci4DT(obj_selectcond)
-\end{verbatim}
-\end{programcode}
 
-\item Set the parameters: the error level \texttt{alpha = 0.5}\add{, so that the median quantile of the FDP is considered} (\textit{see} \textbf{Note~\ref{notes:alpha}}), the number of permutations \texttt{B = 1000}, and the statistical test function \texttt{rowTestFUN = rowWelchTests} (\textit{see} \textbf{Note~\ref{notes:test-B-choice}}).
+```{r create-a-sanssouci-object}
+sanssouci_obj <- sanssouci4DT(obj_selectcond)
+```
+
+
+\item Set the parameters: the error level \texttt{alpha = 0.5}\add{, so that the median quantile of the FDP is considered} (\textit{see} \textbf{Note~\ref{notes:alpha}}), the number of permutations \texttt{B = 1000}, and the statistical test function \texttt{rowTestFUN = row\_welch\_tests} (\textit{see} \textbf{Note~\ref{notes:test-B-choice}}).
 Then, prepare the volcano plot using the \texttt{fit} function of the \texttt{sanssouci} package: 
-\begin{programcode}{Prepare the volcano plot}
-\begin{verbatim}
+
+```{r prepare-the-volcano-plot}
 sanssouci_obj <- fit(sanssouci_obj, alpha = 0.5, 
-                     rowTestFUN = rowWelchTests, B = 1000)
-\end{verbatim}
-\end{programcode}
+                     rowTestFUN = row_welch_tests, B = 1000)
+```
+
 
 \item The $p$-values and log fold changes can be retrieved using the \texttt{pValues(sanssouci\_obj)} and \texttt{foldChanges(sanssouci\_obj)} functions, respectively.
 
 \item Define thresholds on $p$-values and on log fold-changes:
-\begin{programcode}{Define volcano plot thresholds}
-\begin{verbatim}
+
+```{r define-volcano-plot-thresholds}
 pval_threshold <- 0.01
 logFC_threshold <- 0.04
-\end{verbatim}
-\end{programcode}
+```
+
 
 \item Display the volcano plot and the protein selection according to the thresholds chosen (\textit{see} Fig.~\ref{fig:VP}):
-\begin{programcode}{Plot volcanoplot}
-\begin{verbatim}
+
+```{r plot-volcanoplot}
 volcano_plot(sanssouci_obj,  
             pval_thr = pval_threshold, 
             logfc_thr = logFC_threshold, 
             interactive = FALSE)
-\end{verbatim}
-\end{programcode}
+```
+
 
 % \pierre{Suggestion pour le package: `sanssouci\_obj` pourrait être d'une classe particulière `sanssouci4DT` (?), ce qui permettrait d'avoir une méthode `volcano_plot.sanssouci4DT` à la place d'une fonction
 % `VolcanoPlot\_ss4DT`}/
 
 \item Iteratively refine the thresholds' selection as desired\del{ (\textit{see} \textbf{Note~\ref{notes:thr-choice}})} by re-running the two previous steps while changing \texttt{pval\_threshold} and \texttt{logFC\_threshold} accordingly.
 \item Save the chosen protein selection in the QFeatures object (\textit{see} \textbf{Note~\ref{notes:export-FDP}})  with the \texttt{export2dapartoolshed()} function:
-\begin{programcode}{Stored selections in QFeatures object}
-\begin{verbatim}
+
+```{r stored-selections-in-qfeatures-object}
 obj <- export2dapartoolshed(sanssouci_obj, 
                 qfeature_obj = obj, 
                 pval_thr = pval_threshold, 
                 logfc_thr = logFC_threshold)
-\end{verbatim}
-\end{programcode}
+```
+
 
 \end{enumerate}
 

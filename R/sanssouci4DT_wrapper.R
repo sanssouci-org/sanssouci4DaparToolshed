@@ -80,16 +80,23 @@ sanssouci4DT <- function(obj, i = NULL, row_test_fun = NULL,
   Y <- SummarizedExperiment::assay(obj[[i]])
   groups <- as.integer(as.factor(DaparToolshed::design_qf(obj)$Condition)) - 1
 
-  if(is.null(row_test_fun)){
-    row_test_fun = recommendation_test(groups = groups)
+  if (is.null(row_test_fun)) {
+    row_test_fun <- recommendation_test(groups = groups)
   }
   ## Only design for two conditions comparison.
   SansSouciobj <- sanssouci::new_sanssouci_data(
     Y = Y,
-    X = groups, 
-    test_fun = row_test_fun, 
+    X = groups,
+    test_fun = row_test_fun,
     alternative = alternative
   )
+  ## new_sanssouci_data() stores the name of `test_fun` with substitute(),
+  ## which captures the local variable name ("row_test_fun") instead of the
+  ## function name. Recover the real name from the function's environment.
+  fun_name <- .get_test_fun_name(row_test_fun)
+  if (!is.null(fun_name)) {
+    SansSouciobj$test_fun_name <- fun_name
+  }
   SansSouciobj <- as.sanssouci4DT(SansSouciobj)
   return(SansSouciobj)
 }

@@ -7,7 +7,7 @@
 #' \deqn{\binom{n_1 + n_0}{n_1}}, with \eqn{n_1} and \eqn{n_0} respectively the
 #' number of 1 and 0 in the vector.
 #'
-#' @param group A vector of '1' and '0
+#' @param groups A vector of '1' and '0
 #'
 #' @returns A `numeric(1)`, the recommended value of B
 #'

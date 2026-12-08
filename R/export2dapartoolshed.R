@@ -154,7 +154,8 @@ export2dapartoolshed.sanssouci4DT <- function(sanssouci_obj, ref_family_obj,
     df_sel <- data.frame(
       name_prot = names_prot,
       pval = as.vector(pval),
-      logFC = as.vector(logFC)
+      logFC = as.vector(logFC), 
+      row.names = names_prot
     )
     attr(df_sel, "nb_permutation") <- sanssouci::get_n_permutations(
       ref_family_obj
@@ -228,8 +229,8 @@ export2dapartoolshed.sanssouci4DT <- function(sanssouci_obj, ref_family_obj,
 #' SummarizedExperiment::colData(obj) <- coldata
 #'
 #' ss_obj <- sanssouci4DT(obj)
-#' ss_obj <- sanssouci::fit(ss_obj, alpha = 0.5, B = 0)
-#' obj <- export2dapartoolshed(ss_obj, 0.1, 0.5, obj)
+#' ss_obj_fit <- sanssouci::fit_kfwer(ss_obj, alpha = 0.5, method = "Simes")
+#' obj <- export2dapartoolshed(ss_obj, ss_obj_fit, 0.1, 0.5, obj)
 #' getPostHocBound(obj, "sel_1")
 getPostHocBound <- function(object, selection_name) {
   if (missing(object)) {

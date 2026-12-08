@@ -40,3 +40,32 @@ as.sanssouci4DT <- function(x) {
   class(x) <- c("sanssouci4DT", class(x))
   return(x)
 }
+
+#' Get the binding name of a function in its defining environment
+#'
+#' When a function is passed through a variable (e.g. `f <- row_welch_tests`),
+#' `substitute()` in the callee can no longer recover the original name. This
+#' helper looks up the function by identity (`identical()`) among the bindings
+#' of its own environment, so the real name (e.g. `"row_welch_tests"`) is
+#' found regardless of the name of the variable it was stored in.
+#'
+#' @param fun A function.
+#'
+#' @returns A `character(1)` with the name under which `fun` is bound in its
+#'   environment, or `NULL` if no such binding exists (e.g. for closures).
+#'
+#' @keywords internal
+.get_test_fun_name <- function(fun) {
+  env <- environment(fun)
+  if (is.null(env)) {
+    return(NULL)
+  }
+  fun_names <- ls(env, all.names = TRUE)
+  for (fun_name in fun_names) {
+    obj <- get0(fun_name, envir = env, inherits = FALSE)
+    if (is.function(obj) && identical(obj, fun)) {
+      return(fun_name)
+    }
+  }
+  return(NULL)
+}

@@ -7,7 +7,7 @@
 recommendation_n_permutations(groups)
 }
 \arguments{
-\item{group}{A vector of '1' and '0}
+\item{groups}{A vector of '1' and '0}
 }
 \value{
 A \code{numeric(1)}, the recommended value of B
