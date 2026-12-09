@@ -34,7 +34,7 @@
 #'
 #' @import sanssouci
 #' @import DaparToolshed
-#' @importFrom S4Vectors metadata metadata<-
+#' @importFrom S4Vectors metadata `metadata<-`
 #' @importFrom stats predict
 #'
 #' @author Nicolas Enjalbert Courrech
@@ -63,13 +63,17 @@
 #' SummarizedExperiment::colData(obj) <- coldata
 #'
 #' ssd_obj <- sanssouci4DT(obj)
-#' ss_obj <- sanssouci::fit(ssd_obj, setting = "kFWER",
-#'                          method = "lambda-calibration",
-#'                          n_permutations = 100, alpha = 0.5)
+#' ss_obj <- sanssouci::fit(ssd_obj,
+#'   setting = "kFWER",
+#'   method = "lambda-calibration",
+#'   n_permutations = 100, alpha = 0.5
+#' )
 #'
-#' res <- export2dapartoolshed(sanssouci_obj = ssd_obj, ref_family_obj = ss_obj,
-#'                             pval_thr = 0.1, logfc_thr = 0.5,
-#'                              qfeature_obj = obj)
+#' res <- export2dapartoolshed(
+#'   sanssouci_obj = ssd_obj, ref_family_obj = ss_obj,
+#'   pval_thr = 0.1, logfc_thr = 0.5,
+#'   qfeature_obj = obj
+#' )
 export2dapartoolshed <- function(sanssouci_obj, ref_family_obj, pval_thr,
                                  logfc_thr, qfeature_obj = NULL) {
   UseMethod("export2dapartoolshed")
@@ -77,13 +81,14 @@ export2dapartoolshed <- function(sanssouci_obj, ref_family_obj, pval_thr,
 
 #' @rdname export2dapartoolshed
 #' @exportS3Method
-export2dapartoolshed.sanssouci4DT <- function(sanssouci_obj, ref_family_obj, 
+export2dapartoolshed.sanssouci4DT <- function(sanssouci_obj, ref_family_obj,
                                               pval_thr, logfc_thr,
                                               qfeature_obj = NULL) {
-  
-  if(!grepl("^ref_family_", class(ref_family_obj))){
-    stop("'ref_family_obj' must be an object of class 'ref_family_*'.", 
-         "Please see [sanssouci::fit] documentation for more details.")
+  if (!grepl("^ref_family_", class(ref_family_obj))) {
+    stop(
+      "'ref_family_obj' must be an object of class 'ref_family_*'.",
+      "Please see [sanssouci::fit] documentation for more details."
+    )
   }
   if (missing(pval_thr)) {
     stop("'pval_thr' is required.")
@@ -125,8 +130,10 @@ export2dapartoolshed.sanssouci4DT <- function(sanssouci_obj, ref_family_obj,
         )
         stop(txt)
       }
-      if (attr(previous_selection,
-               "row_test_fun") != sanssouci::get_test_fun_name(sanssouci_obj)) {
+      if (attr(
+        previous_selection,
+        "row_test_fun"
+      ) != sanssouci::get_test_fun_name(sanssouci_obj)) {
         txt <- paste(
           "Test function used must be ",
           attr(previous_selection, "row_test_fun"), "as previously saved."
@@ -154,20 +161,21 @@ export2dapartoolshed.sanssouci4DT <- function(sanssouci_obj, ref_family_obj,
     df_sel <- data.frame(
       name_prot = names_prot,
       pval = as.vector(pval),
-      logFC = as.vector(logFC), 
+      logFC = as.vector(logFC),
       row.names = names_prot
     )
     attr(df_sel, "nb_permutation") <- sanssouci::get_n_permutations(
       ref_family_obj
-      )
+    )
     attr(df_sel, "row_test_fun") <- sanssouci::get_test_fun_name(
       sanssouci_obj
     )
   }
-  pred_sel <- predict(ref_family_obj, sanssouci_obj, 
-                      selection = which(sel_prot), 
-                      what = c("FDP", "TP"), all = FALSE, 
-                      contrast_name = sanssouci_obj$contrast_name)
+  pred_sel <- predict(ref_family_obj, sanssouci_obj,
+    selection = which(sel_prot),
+    what = c("FDP", "TP"), all = FALSE,
+    contrast_name = sanssouci_obj$contrast_name
+  )
   name_col_sel <- paste("sel", ncol(df_sel) - 2, sep = "_")
   df_sel[[name_col_sel]] <- as.vector(sel_prot * 1)
   attributes(df_sel[[name_col_sel]]) <- list(
@@ -249,8 +257,10 @@ getPostHocBound <- function(object, selection_name) {
     stop("object must contain 'posthoc_selection' data.frame.")
   }
   if (is.null(df$posthoc_selection[[selection_name]])) {
-    stop(selection_name,
-         " is not save in posthoc_selection data.frame in object.")
+    stop(
+      selection_name,
+      " is not save in posthoc_selection data.frame in object."
+    )
   }
 
   attributes(df$posthoc_selection[[selection_name]])

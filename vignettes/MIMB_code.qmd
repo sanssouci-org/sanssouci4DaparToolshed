@@ -27,10 +27,10 @@ format: html
 
 
 ```{r bioconductor-installation}
-if (!requireNamespace("BiocManager", quietly = TRUE)){
-    install.packages("BiocManager")
+if (!requireNamespace("BiocManager", quietly = TRUE)) {
+  install.packages("BiocManager")
 }
-if(BiocManager::version() <= "3.24"){
+if (BiocManager::version() <= "3.24") {
   BiocManager::install(version = "3.24")
 }
 ```
@@ -110,8 +110,7 @@ rownames(assaydta) <- seq_len(nrow(assaydta))
 colnames(assaydta) <- samplename
 
 # Create data.frame with sample info
-condnames <- SummarizedExperiment::colData(dta)[
-        colselect, "SampleType"]
+condnames <- SummarizedExperiment::colData(dta)[colselect, "SampleType"]
 
 # Get rowdata
 rowdta <- SummarizedExperiment::rowData(dta[[13]])
@@ -120,11 +119,11 @@ rownames(rowdta) <- seq_len(nrow(rowdta))
 # Create data.frame with quantitative data info
 quantdta <- cbind(assaydta, rowdta)
 quantdta <- as.data.frame(quantdta)
-colnames(quantdta) <- gsub(".", "_", colnames(quantdta), 
+colnames(quantdta) <- gsub(".", "_", colnames(quantdta),
                            fixed = TRUE)
 
 # Keep only the first 1000 peptides
-quantdta <- quantdta[1:1000,]
+quantdta <- quantdta[1:1000, ]
 ```
 
 
@@ -196,13 +195,13 @@ pal <- unique(GetColorsForConditions(design_qf(obj)$Condition))
 pattern <- c("Missing MEC", "Missing POV")
 grp <- design_qf(obj)$Condition
 
- #number of lines with different amount of NA
-metacellPerLinesHisto_HC(obj[[length(obj)]], 
+#number of lines with different amount of NA
+metacellPerLinesHisto_HC(obj[[length(obj)]],
                          group = grp, pattern = pattern)
- #number of lines with different amount of NA per condition
-metacellPerLinesHistoPerCondition_HC(obj[[length(obj)]], 
+#number of lines with different amount of NA per condition
+metacellPerLinesHistoPerCondition_HC(obj[[length(obj)]],
                                      group = grp,
-                                     pattern = pattern, 
+                                     pattern = pattern,
                                      pal = pal)
 ```
 
@@ -226,7 +225,8 @@ metacellPerLinesHistoPerCondition_HC(obj[[length(obj)]],
 filter_emptyline <- FunctionFilter(
   "qMetacellWholeLine",
   cmd = "delete",
-  pattern = "Missing MEC")
+  pattern = "Missing MEC"
+)
 # Create filter to remove rows with too many NA in every
 # condition
 filter_manyNA <- FunctionFilter(
@@ -237,7 +237,8 @@ filter_manyNA <- FunctionFilter(
   conds = SummarizedExperiment::colData(obj)$Condition,
   percent = TRUE,
   th = 0.8,
-  operator = ">")
+  operator = ">"
+)
 ```
 
 
@@ -245,12 +246,13 @@ filter_manyNA <- FunctionFilter(
 
 
 ```{r create-metadata-filters}
- # Create filter to remove contaminants
+# Create filter to remove contaminants
 filter_contaminant <- QFeatures::VariableFilter(
   field = "isContaminant",
   value = "TRUE",
   condition = "==",
-  not = TRUE)
+  not = TRUE
+)
 ```
 
 
@@ -305,16 +307,17 @@ The goal of the normalization step is to reduce biases introduced at any prelimi
 \item Use the \texttt{normalizeFunction()} function to normalize data using the chosen method and its application, as well as any other parameter needed (\textit{see} \textbf{Note~\ref{notes:normalization-normalizefunction}}). It creates a new assay with normalized data:
 
 ```{r normalization}
-obj <- normalizeFunction(obj, 
-                         method = "vsn", 
-                         type = "within conditions")
+obj <- normalizeFunction(obj,
+  method = "vsn",
+  type = "within conditions"
+)
 ```
 
 
 \item Compute and display the boxplot before normalization (\textit{see} Fig.~\ref{fig:norm_1}):
 
 ```{r boxplot-before-normalization}
-omXplore::boxPlot(obj[[length(obj)-1]], conds = grp, pal = pal)
+omXplore::boxPlot(obj[[length(obj) - 1]], conds = grp, pal = pal)
 ```
 
 
@@ -339,7 +342,7 @@ The goal of the imputation step is to \del{handle}\add{replace} missing values \
 \item With the \texttt{hc\_mvTypePlot2()} function, display a density plot showing the distribution of partially observed values for each condition (\textit{see} Fig.~\ref{fig:imp_1})\del{ (\textit{see} \textbf{Note~\ref{notes:imputation-plot}})}:
 
 ```{r missing-values-plot}
-hc_mvTypePlot2(obj[[length(obj)]], group = grp, 
+hc_mvTypePlot2(obj[[length(obj)]], group = grp,
                pattern = pattern, pal = pal)
 ```
 
@@ -350,10 +353,8 @@ hc_mvTypePlot2(obj[[length(obj)]], group = grp,
 
 
 ```{r imputation}
-adjmat <- SummarizedExperiment::rowData(
-  obj[[length(obj)]])$adjacencyMatrix
-obj <- wrapperPirat(data = obj,
-                    adjmat = adjmat)
+adjmat <- SummarizedExperiment::rowData(obj[[length(obj)]])$adjacencyMatrix
+obj <- wrapperPirat(data = obj, adjmat = adjmat)
 ```
 
 \end{enumerate}
@@ -393,12 +394,14 @@ obj <- RunAggregation(
 \item It creates a new assay with aggregated proteins. In some cases, zero peptide may be aggregated into a given (empty) protein (\textit{see} \textbf{Note~\ref{notes:aggregation-filtering}}). Therefore, after aggregation, it is recommended to filter out empty proteins (\textit{see} Subheading~\ref{sec:methods-Filtering}):
 
 ```{r post-aggregation-filtering}
-# Filter out empty rows created using the filter previously 
-#created during the peptide filtering
-obj <- filterFeaturesOneSE(object = obj,
-                           i = length(obj),
-                           name = "FilterProt",
-                           filters = list(filter_emptyline))
+# Filter out empty rows created using the filter previously
+# created during the peptide filtering
+obj <- filterFeaturesOneSE(
+  object = obj,
+  i = length(obj),
+  name = "FilterProt",
+  filters = list(filter_emptyline)
+)
 ```
 
 \end{enumerate}
@@ -447,9 +450,11 @@ sanssouci_obj <- sanssouci4DT(obj_selectcond,
 Then, prepare the volcano plot using the \texttt{fit} function of the \texttt{sanssouci} package: 
 
 ```{r prepare-the-volcano-plot}
-ref_family <- fit(sanssouci_obj, alpha = 0.5,
-                     method = "lambda-calibration",
-                     n_permutations = 1000)
+ref_family <- fit(sanssouci_obj,
+  alpha = 0.5,
+  method = "lambda-calibration",
+  n_permutations = 1000
+)
 ```
 
 
@@ -466,11 +471,12 @@ logFC_threshold <- 0.04
 \item Display the volcano plot and the protein selection according to the thresholds chosen (\textit{see} Fig.~\ref{fig:VP}):
 
 ```{r plot-volcanoplot}
-volcano_plot(sanssouci_obj,  
-             ref_family_obj = ref_family, 
-             pval_thr = pval_threshold, 
-             logfc_thr = logFC_threshold, 
-             interactive = FALSE)
+volcano_plot(sanssouci_obj,
+  ref_family_obj = ref_family,
+  pval_thr = pval_threshold,
+  logfc_thr = logFC_threshold,
+  interactive = FALSE
+)
 ```
 
 
@@ -481,11 +487,12 @@ volcano_plot(sanssouci_obj,
 \item Save the chosen protein selection in the QFeatures object (\textit{see} \textbf{Note~\ref{notes:export-FDP}})  with the \texttt{export2dapartoolshed()} function:
 
 ```{r stored-selections-in-qfeatures-object}
-obj <- export2dapartoolshed(sanssouci_obj, 
-                            ref_family_obj = ref_family,
-                qfeature_obj = obj, 
-                pval_thr = pval_threshold, 
-                logfc_thr = logFC_threshold)
+obj <- export2dapartoolshed(sanssouci_obj,
+  ref_family_obj = ref_family,
+  qfeature_obj = obj,
+  pval_thr = pval_threshold,
+  logfc_thr = logFC_threshold
+)
 ```
 
 

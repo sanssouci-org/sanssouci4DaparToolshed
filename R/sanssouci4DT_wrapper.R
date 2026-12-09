@@ -2,7 +2,8 @@
 #'
 #' @description
 #' Convert an assay of an object of class `QFeatures` in a `sanssouci4DT`
-#' object. A `sanssouci4DT` object inherits from the `sanssouci_data` object class.
+#' object. A `sanssouci4DT` object inherits from the `sanssouci_data` object
+#'  class.
 #'
 #' @param obj An object of class `QFeatures`.
 #' @param i An `integer(1)` index or a `character(1)` name of the assay which
@@ -10,7 +11,7 @@
 #' @param row_test_fun A function of test from sanssouci package (type row_*).
 #' For external function, please use parameters as `X`, `groups` and
 #' `alternative`. See [sanssouci::row_welch_tests] or
-#'  [sanssouci::row_wilcoxon_tests] as examples. 
+#'  [sanssouci::row_wilcoxon_tests] as examples.
 #'  See documentation of parameter `test_fun` in
 #'   [sanssouci::new_sanssouci_data] for more detail
 #' @param alternative A character string specifying the alternative hypothesis
@@ -51,7 +52,7 @@
 #'
 #' ss_obj <- sanssouci4DT(obj)
 #' ss_obj
-sanssouci4DT <- function(obj, i = NULL, row_test_fun = NULL, 
+sanssouci4DT <- function(obj, i = NULL, row_test_fun = NULL,
                          alternative = c("two.sided", "less", "greater")) {
   alternative <- match.arg(alternative)
   if (missing(obj)) {

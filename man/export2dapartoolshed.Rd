@@ -87,13 +87,17 @@ rownames(coldata) <- coldata$quantCols
 SummarizedExperiment::colData(obj) <- coldata
 
 ssd_obj <- sanssouci4DT(obj)
-ss_obj <- sanssouci::fit(ssd_obj, setting = "kFWER",
-                         method = "lambda-calibration",
-                         n_permutations = 100, alpha = 0.5)
+ss_obj <- sanssouci::fit(ssd_obj,
+  setting = "kFWER",
+  method = "lambda-calibration",
+  n_permutations = 100, alpha = 0.5
+)
 
-res <- export2dapartoolshed(sanssouci_obj = ssd_obj, ref_family_obj = ss_obj,
-                            pval_thr = 0.1, logfc_thr = 0.5,
-                             qfeature_obj = obj)
+res <- export2dapartoolshed(
+  sanssouci_obj = ssd_obj, ref_family_obj = ss_obj,
+  pval_thr = 0.1, logfc_thr = 0.5,
+  qfeature_obj = obj
+)
 }
 \author{
 Nicolas Enjalbert Courrech

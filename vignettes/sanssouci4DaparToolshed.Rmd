@@ -365,7 +365,7 @@ obj
 After aggregation, it can be seen that there are still some missing values. These come from proteins that only have shared peptides, which have been left out using this method, as explained above. 
 
 ```{r aggregationsummary}
-# summary(SummarizedExperiment::assay(obj[["aggregated"]]))
+summary(SummarizedExperiment::assay(obj[["aggregated"]]))
 ```
 
 A new filter can thus be applied to these protein-level data to remove them.
@@ -416,7 +416,9 @@ if (!require(sanssouci)) {
 }
 library(sanssouci)
 
-sanssouci_object <- sanssouci4DT(obj_selectcond, row_test_fun = sanssouci::row_welch_tests, alternative = "two.sided")
+sanssouci_object <- sanssouci4DT(obj_selectcond,
+                                 row_test_fun = sanssouci::row_welch_tests,
+                                 alternative = "two.sided")
 ```
 
 ### Hypothesis testing and post hoc calibration 
@@ -442,7 +444,7 @@ To compute p-values, fold change and the post hoc bounds calibration, please use
 ```{r}
 sanssouci_object_cal <- fit(sanssouci_object,
   alpha = alpha,
-  n_permutations = B, 
+  n_permutations = B,
   setting = "kFWER", method = "lambda-calibration"
 )
 # sanssouci_object_cal
