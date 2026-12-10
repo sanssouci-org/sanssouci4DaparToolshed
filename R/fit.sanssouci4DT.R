@@ -81,14 +81,14 @@ fit.sanssouci4DT <- function(object, alpha,
   groups <- object$groups
   test_fun_name <- sanssouci::get_test_fun_name(object)
 
-  if (test_fun_name == "rowLimmaTest") {
+  if (test_fun_name == "row_limma_tests") {
     if (is.null(n_permutations)) {
       n_permutations <- 0
       method <- "Simes"
     } else {
       if (n_permutations > 0) {
         warning(
-          "With the rowLimmaTest function, we do not provide any ",
+          "With the row_limma_tests function, we do not provide any ",
           " statistical guarantees when using the lambda-calibration method ",
           "with ", n_permutations, " permutations.",
           " Please exercise caution when interpreting the results."

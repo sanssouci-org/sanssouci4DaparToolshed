@@ -57,7 +57,7 @@ p <- 32
 X <- as.data.frame(matrix(rnorm(n * p), ncol = n))
 colnames(X) <- paste0("S", seq_len(n))
 X[, "names"] <- paste0("Prot", seq_len(p))
-group <- rep(c(1, 0), length.out = n)
+group <- rep(c(0, 1), length.out = n)
 obj <- QFeatures::readQFeatures(X,
   quantCols = seq_len(n),
   fnames = "names",

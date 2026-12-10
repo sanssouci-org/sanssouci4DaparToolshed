@@ -1,7 +1,7 @@
 ## Unit and functional test of fit.sanssouci4DT()
 ##
 ## two designs are used :
-##  - 2 vs 2 (rowLimmaTest, 0 permutations)
+##  - 2 vs 2 (row_limma_tests, 0 permutations)
 ##  - 12 vs 12 (row_welch_tests, permutations)
 
 ## ---------------------------------------------------------------------------
@@ -32,7 +32,7 @@ make_sanssouci4DT <- function(n1 = 2, n0 = 2, p = 10, seed = 1234) {
   sanssouci4DT(obj)
 }
 
-## Design 2 vs 2 : rowLimmaTest and no permutations
+## Design 2 vs 2 : row_limma_tests and no permutations
 ## (2 < 10 replicates per condition).
 make_ssd_limma <- function(seed = 1234) {
   make_sanssouci4DT(n1 = 2, n0 = 2, p = 10, seed = seed)
@@ -54,7 +54,7 @@ declass <- function(x) {
 ## Unit tests : method selection / n_permutations (recommandations)
 ## ---------------------------------------------------------------------------
 
-test_that("UT: rowLimmaTest without n_permutations -> Simes, B = 0", {
+test_that("UT: row_limma_tests without n_permutations -> Simes, B = 0", {
   object <- make_ssd_limma()
   res <- fit(object, alpha = 0.5)
 
@@ -69,7 +69,7 @@ test_that("UT: rowLimmaTest without n_permutations -> Simes, B = 0", {
   expect_equal(res$parameters$alpha, 0.5)
 })
 
-test_that("UT: rowLimmaTest with n_permutations = 0 -> Simes", {
+test_that("UT: row_limma_tests with n_permutations = 0 -> Simes", {
   object <- make_ssd_limma()
   res <- fit(object, alpha = 0.5, n_permutations = 0)
   expect_identical(res$parameters$method, "Simes")
@@ -77,13 +77,13 @@ test_that("UT: rowLimmaTest with n_permutations = 0 -> Simes", {
 })
 
 test_that(paste(
-  "UT: rowLimmaTest with n_permutations > 0",
+  "UT: row_limma_tests with n_permutations > 0",
   "-> lambda-calibration + warning"
 ), {
   object <- make_ssd_limma()
   expect_warning(
     res <- fit(object, alpha = 0.5, n_permutations = 3),
-    "With the rowLimmaTest function, we do not provide any"
+    "With the row_limma_tests function, we do not provide any"
   )
   expect_identical(res$parameters$method, "lambda-calibration")
   expect_identical(res$parameters$n_permutations, 3)

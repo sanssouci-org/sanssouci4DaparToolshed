@@ -55,15 +55,15 @@ test_that("sanssouci4DT() recovers the name of the test function", {
   SummarizedExperiment::colData(obj) <- coldata
 
   ## Default: the test is chosen by recommendation_test() from the design.
-  ## 2 vs 2 samples -> rowLimmaTest is recommended.
+  ## 2 vs 2 samples -> row_limma_tests is recommended.
   res <- sanssouci4DT(obj)
-  expect_equal(sanssouci::get_test_fun_name(res), "rowLimmaTest")
+  expect_equal(sanssouci::get_test_fun_name(res), "row_limma_tests")
 
   ## Explicit function, passed through a variable (the case reported).
   res <- sanssouci4DT(obj, row_test_fun = sanssouci::row_welch_tests)
   expect_equal(sanssouci::get_test_fun_name(res), "row_welch_tests")
 
   ## Function obtained dynamically, e.g. via get().
-  res <- sanssouci4DT(obj, row_test_fun = get("rowLimmaTest"))
-  expect_equal(sanssouci::get_test_fun_name(res), "rowLimmaTest")
+  res <- sanssouci4DT(obj, row_test_fun = get("row_limma_tests"))
+  expect_equal(sanssouci::get_test_fun_name(res), "row_limma_tests")
 })

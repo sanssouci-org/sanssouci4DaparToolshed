@@ -429,7 +429,7 @@ The parameter `alpha` is the error level such that the confidence level $1-\alph
 The statistical test and the number of permutations $B$ depend on the number $n$ of samples per condition @enjalbert2022powerful:
 
 - If $n \geq 10$, then use `rowTestFUN = sanssouci::row_welch_tests` and `B = 1000`. The calibrated Simes method will be used. 
-- If $n \leq 10$, then replace the Welch $t$-test by a moderated test, like `limma`~@limma, using the parameters `rowTestFUN = sanssouci4DaparToolshed::rowLimmaTest` and `B = 0`. The Simes method will be used.
+- If $n \leq 10$, then replace the Welch $t$-test by a moderated test, like `limma`~@limma, using the parameters `rowTestFUN = sanssouci4DaparToolshed::row_limma_tests` and `B = 0`. The Simes method will be used.
 
 The running example data thus correspond to the first case. 
 
