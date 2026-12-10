@@ -18,7 +18,7 @@
 #'   steps).
 #' @param setting A character value, the considered setting for joint
 #'  k-Family-Wise Error Rate control (Blanchard et al. 2020)
-#' For now only the values "kFWER" and NULL are available implying using 
+#' For now only the values "kFWER" and NULL are available implying using
 #' [sanssouci::fit_kfwer].
 #' @param ... not used.
 #'
@@ -33,7 +33,7 @@
 #' See [fit_kfwer.sanssouci_data] for more details.
 #'
 #' @export
-#' 
+#'
 #' @importFrom generics fit
 #'
 #' @examples
@@ -63,73 +63,76 @@
 fit.sanssouci4DT <- function(object, alpha,
                              n_permutations = NULL,
                              method = c(NULL, "lambda-calibration", "Simes"),
-                             max_step_down = 10, 
+                             max_step_down = 10,
                              setting = "kFWER", ...) {
   # check parameters
   method <- match.arg(method)
-  
+
   ## Check setting
-  if(setting != "kFWER"){
-    warning("For now, only the kFWER setting is available with this analysis.",
-            "We set 'setting' to kFWER.")
+  if (setting != "kFWER") {
+    warning(
+      "For now, only the kFWER setting is available with this analysis.",
+      "We set 'setting' to kFWER."
+    )
     setting <- "kFWER"
   }
-  
+
   ## Checking method, n_permutations and template according to recommendation
   groups <- object$groups
   test_fun_name <- sanssouci::get_test_fun_name(object)
-  
-  if(test_fun_name == "rowLimmaTest"){
-    if(is.null(n_permutations)){
+
+  if (test_fun_name == "rowLimmaTest") {
+    if (is.null(n_permutations)) {
       n_permutations <- 0
       method <- "Simes"
     } else {
-      if(n_permutations > 0){
-      warning("With the rowLimmaTest function, we do not provide any ",
-           " statistical guarantees when using the lambda-calibration method ",
-           "with ", n_permutations, " permutations.", 
-           " Please exercise caution when interpreting the results.")
-      method <- "lambda-calibration"
+      if (n_permutations > 0) {
+        warning(
+          "With the rowLimmaTest function, we do not provide any ",
+          " statistical guarantees when using the lambda-calibration method ",
+          "with ", n_permutations, " permutations.",
+          " Please exercise caution when interpreting the results."
+        )
+        method <- "lambda-calibration"
       } else {
         method <- "Simes"
       }
     }
   } else {
-    if(is.null(n_permutations)){
+    if (is.null(n_permutations)) {
       n_permutations <- recommendation_n_permutations(groups = groups)
     }
-    
-    if(n_permutations == 0) {
+
+    if (n_permutations == 0) {
       method <- "Simes"
     } else {
       method <- "lambda-calibration"
     }
   }
-  
-  #### for now we manually fix template to Simes 
+
+  #### for now we manually fix template to Simes
   template <- "Simes"
-  
-  
+
+
   ## check adapt
   adapt <- FALSE
-  
+
   ## check step_down
-  if(max_step_down == 0) {
+  if (max_step_down == 0) {
     step_down <- FALSE
-    # message("step_down is set to FALSE.")
   } else if (max_step_down > 0) {
     step_down <- TRUE
-    # message("step_down is set to TRUE.")
   } else {
     stop("Please provide a positive max_step_down.")
   }
-  
-  
+
+
   # cal the method fit for the next object class (here, sanssouci_data)
-  res <- NextMethod(object, alpha = alpha, setting = setting, 
-                    method = method, n_permutations = n_permutations, 
-                    adapt = adapt, step_down = step_down,
-                    max_step_down = max_step_down)
+  res <- NextMethod(object,
+    alpha = alpha, setting = setting,
+    method = method, n_permutations = n_permutations,
+    adapt = adapt, step_down = step_down,
+    max_step_down = max_step_down, template = template
+  )
   return(res)
-  
 }

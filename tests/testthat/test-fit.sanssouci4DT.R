@@ -38,7 +38,7 @@ make_ssd_limma <- function(seed = 1234) {
   make_sanssouci4DT(n1 = 2, n0 = 2, p = 10, seed = seed)
 }
 
-## Design 12 vs 12 : row_welch_tests permutations 
+## Design 12 vs 12 : row_welch_tests permutations
 ## (12 >= 10 replicates per condition).
 make_ssd_welch <- function(seed = 1234) {
   make_sanssouci4DT(n1 = 12, n0 = 12, p = 10, seed = seed)

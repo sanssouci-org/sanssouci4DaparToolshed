@@ -27,30 +27,30 @@ test_that("UT for as.sanssouci4DT", {
 })
 
 test_that("UT/FT for .check_do_permutations", {
-  # do permutations 
+  # do permutations
   groups <- c(rep("1", 15), rep("0", 15))
   expect_identical(.check_do_permutations(groups, 10), TRUE)
-  
-  # do permutations 
+
+  # do permutations
   groups <- c(rep("1", 15), rep("0", 10))
   expect_identical(.check_do_permutations(groups, 10), TRUE)
-  
-  # do permutations 
+
+  # do permutations
   groups <- c(rep("1", 10), rep("0", 10))
   expect_identical(.check_do_permutations(groups, 10), TRUE)
-  
-  # do not do permutations 
+
+  # do not do permutations
   groups <- c(rep("1", 9), rep("0", 9))
   expect_identical(.check_do_permutations(groups, 10), FALSE)
-  
-  # do not do permutations 
+
+  # do not do permutations
   groups <- c(rep("1", 10), rep("0", 9))
   expect_identical(.check_do_permutations(groups, 10), FALSE)
-  
-  # do not do permutations 
+
+  # do not do permutations
   groups <- c(rep("1", 3), rep("0", 3))
   expect_identical(.check_do_permutations(groups, 10), FALSE)
-  
+
   # random test
   nb_replicat <- c(sample(1:30, 1), sample(1:20, 1))
   groups <- c(rep("1", nb_replicat[1]), rep("0", nb_replicat[1]))
