@@ -79,7 +79,13 @@ sanssouci4DT <- function(obj, i = NULL, row_test_fun = NULL,
   }
 
   Y <- SummarizedExperiment::assay(obj[[i]])
-  groups <- as.integer(as.factor(DaparToolshed::design_qf(obj)$Condition)) - 1
+
+  design <- as.factor(DaparToolshed::design_qf(obj)$Condition)
+  label_grp <- c(0, 1)
+  names(label_grp) <- levels(design)
+  groups <- design
+  levels(groups) <- label_grp
+  groups <- as.numeric(groups) - 1
 
   if (is.null(row_test_fun)) {
     row_test_fun <- recommendation_test(groups = groups)
@@ -98,6 +104,16 @@ sanssouci4DT <- function(obj, i = NULL, row_test_fun = NULL,
   if (!is.null(fun_name)) {
     SansSouciobj$test_fun_name <- fun_name
   }
+
+  ## adapt contrast name
+  contrast_name <- paste(names(label_grp[label_grp == 0]),
+                         names(label_grp[label_grp == 1]),
+                         sep = " vs ")
+  rownames(SansSouciobj$p_values) <- contrast_name
+  rownames(SansSouciobj$p_values) <- contrast_name
+  SansSouciobj$contrast_name <- contrast_name
+
+  ## add sanssouci4DT class object
   SansSouciobj <- as.sanssouci4DT(SansSouciobj)
   return(SansSouciobj)
 }
