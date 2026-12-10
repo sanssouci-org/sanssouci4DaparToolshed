@@ -30,7 +30,7 @@ format: html
 if (!requireNamespace("BiocManager", quietly = TRUE)) {
   install.packages("BiocManager")
 }
-if (BiocManager::version() <= "3.24") {
+if (BiocManager::version() < "3.24") {
   BiocManager::install(version = "3.24")
 }
 ```
@@ -452,7 +452,6 @@ Then, prepare the volcano plot using the \texttt{fit} function of the \texttt{sa
 ```{r prepare-the-volcano-plot}
 ref_family <- fit(sanssouci_obj,
   alpha = 0.5,
-  method = "lambda-calibration",
   n_permutations = 1000
 )
 ```

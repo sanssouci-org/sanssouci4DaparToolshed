@@ -33,7 +33,8 @@ An object of class \code{sanssouci4DT}.
 }
 \description{
 Convert an assay of an object of class \code{QFeatures} in a \code{sanssouci4DT}
-object. A \code{sanssouci4DT} object inherits from the \code{sanssouci_data} object class.
+object. A \code{sanssouci4DT} object inherits from the \code{sanssouci_data} object
+class.
 }
 \examples{
 numdata <- data.frame(

@@ -73,11 +73,15 @@ rownames(coldata) <- coldata$quantCols
 SummarizedExperiment::colData(obj) <- coldata
 
 ssd_obj <- sanssouci4DT(obj)
-ss_obj <- sanssouci::fit(ssd_obj, alpha = 0.5, n_permutations = 100, 
-                        setting = "kFWER", method = "lambda-calibration")
+ss_obj <- sanssouci::fit(ssd_obj,
+  alpha = 0.5, n_permutations = 100,
+  setting = "kFWER", method = "lambda-calibration"
+)
 
-volcano_plot(x = ssd_obj, ref_family_obj = ss_obj,
-             pval_thr = 0.5, logfc_thr = 0.05)
+volcano_plot(
+  x = ssd_obj, ref_family_obj = ss_obj,
+  pval_thr = 0.5, logfc_thr = 0.05
+)
 \dontrun{
 volcano_plot(ss_obj, pval_thr = 0.5, logfc_thr = 0.05, interactive = TRUE)
 }

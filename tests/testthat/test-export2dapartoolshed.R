@@ -25,11 +25,11 @@ SummarizedExperiment::colData(qfeature_obj) <- coldata
 
 sanssouci_init <- sanssouci4DT(qfeature_obj)
 
-B <- 10
+B <- 0
 ref_fam_obj <- fit(sanssouci_init,
   n_permutations = B,
   alpha = 0.5,
-  setting = "kFWER", "lambda-calibration"
+  setting = "kFWER",  method = "Simes"
 )
 
 
@@ -304,10 +304,11 @@ test_that("Unit test of export2dapartoolshed : errors", {
     logfc_thr = 0.5
   )
   # try to use another calibration parameters : B
-  ref_fam_obj_F <- fit(sanssouci_init,
+  ref_fam_obj_F <- expect_warning(fit(sanssouci_init,
     alpha = 0.5,
     n_permutations = 2, setting = "kFWER",
     method = "lambda-calibration"
+  )
   )
   expect_error(
     export2dapartoolshed(

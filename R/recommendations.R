@@ -22,11 +22,11 @@ recommendation_n_permutations <- function(groups) {
   .check_groups(groups, length(groups))
   n <- length(groups)
   n1 <- sum(as.character(groups) == "1")
-  min_n_groups <- min(n1, n - n1)
-  if (min_n_groups < 10) {
-    return(0)
-  } else {
+  do_permutations <- .check_do_permutations(groups, 10)
+  if (do_permutations) {
     return(min(1000, choose(n, n1)))
+  } else {
+    return(0)
   }
 }
 
@@ -43,12 +43,10 @@ recommendation_n_permutations <- function(groups) {
 #' recommendation_test(rep(c(1, 0), times = c(10, 4)))
 recommendation_test <- function(groups) {
   .check_groups(groups, length(groups))
-  n <- length(groups)
-  n1 <- sum(as.character(groups) == "1")
-  min_n_groups <- min(n1, n - n1)
-  if (min_n_groups < 10) {
-    return(rowLimmaTest)
-  } else {
+  do_permutations <- .check_do_permutations(groups, 10)
+  if (do_permutations) {
     return(sanssouci::row_welch_tests)
+  } else {
+    return(rowLimmaTest)
   }
 }

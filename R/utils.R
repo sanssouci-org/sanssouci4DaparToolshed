@@ -27,6 +27,31 @@
   }
 }
 
+#' Check if the design allows permutations in lambda calibration.
+#' 
+#' @details
+#' The current decision effectively allows swaps if the condition with the
+#'  fewest replicates contains more than nb_replicat.
+#' 
+#'
+#' @param groups A charcater vector of design.
+#'  Should consist only of '0' and '1'.
+#' @param nb_replicat The minimal number of replicat to do permutation
+#'
+#' @returns A logical, TRUE to do permutations, else FALSE
+#'
+#' @keywords internal
+.check_do_permutations <- function(groups, nb_replicat = 10){
+  n <- length(groups)
+  n1 <- sum(as.character(groups) == "1")
+  min_n_groups <- min(n1, n - n1)
+  if (min_n_groups < nb_replicat) {
+    return(FALSE)
+  } else {
+    return(TRUE)
+  }
+}
+
 #' Add "sanssouci4DT" class to a "sanssouci_data" object
 #'
 #' @param x a `sanssouci_data` object

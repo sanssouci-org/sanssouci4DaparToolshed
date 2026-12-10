@@ -25,3 +25,35 @@ test_that("UT for as.sanssouci4DT", {
   expect_equal(class(ss4DT_obj), c("sanssouci4DT", "sanssouci_data"))
   expect_error(as.sanssouci4DT(1))
 })
+
+test_that("UT/FT for .check_do_permutations", {
+  # do permutations 
+  groups <- c(rep("1", 15), rep("0", 15))
+  expect_identical(.check_do_permutations(groups, 10), TRUE)
+  
+  # do permutations 
+  groups <- c(rep("1", 15), rep("0", 10))
+  expect_identical(.check_do_permutations(groups, 10), TRUE)
+  
+  # do permutations 
+  groups <- c(rep("1", 10), rep("0", 10))
+  expect_identical(.check_do_permutations(groups, 10), TRUE)
+  
+  # do not do permutations 
+  groups <- c(rep("1", 9), rep("0", 9))
+  expect_identical(.check_do_permutations(groups, 10), FALSE)
+  
+  # do not do permutations 
+  groups <- c(rep("1", 10), rep("0", 9))
+  expect_identical(.check_do_permutations(groups, 10), FALSE)
+  
+  # do not do permutations 
+  groups <- c(rep("1", 3), rep("0", 3))
+  expect_identical(.check_do_permutations(groups, 10), FALSE)
+  
+  # random test
+  nb_replicat <- c(sample(1:30, 1), sample(1:20, 1))
+  groups <- c(rep("1", nb_replicat[1]), rep("0", nb_replicat[1]))
+  do_perm <- min(table(groups)) >= 10
+  expect_identical(.check_do_permutations(groups, 10), do_perm)
+})

@@ -17,6 +17,7 @@ Roxygen: list(markdown = TRUE)
 RoxygenNote: 8.0.0
 Imports: 
     DaparToolshed (>= 0.99.37),
+    generics,
     ggplot2,
     plotly,
     limma,
