@@ -8,4 +8,4 @@
 ^Meta$
 ^bin$
 ^.lintr$
-^\vignettes\MIMB_code.qmd$
+^\vignettes\.qmd$
