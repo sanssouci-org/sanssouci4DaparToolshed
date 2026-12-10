@@ -35,8 +35,8 @@ recommendation_n_permutations <- function(groups) {
 #' @param groups a vector of 0 and 1
 #'
 #' @returns a statistical test function usable in `sanssouci`.
-#' If the smallest group is less than 10, then the `row_limma_tests` is returned,
-#' in the other wise, the `sanssouci::row_welch_tests` is returned.
+#' If the smallest group is less than 10, then the `row_limma_tests` is
+#'  returned, in the other wise, the `sanssouci::row_welch_tests` is returned.
 #' @export
 #'
 #' @examples

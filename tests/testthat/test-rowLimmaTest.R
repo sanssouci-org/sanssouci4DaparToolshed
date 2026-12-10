@@ -32,7 +32,8 @@ test_that("unit test of row_limma_tests() : bad use", {
   Y <- matrix(rnorm(n * p), ncol = n)
   groups <- rep_len(c(1, 0), length.out = n - 2)
 
-  expect_error(row_limma_tests(Y, groups), "groups should be of length 5, not 3")
+  expect_error(row_limma_tests(Y, groups),
+               "groups should be of length 5, not 3")
 
   # for permuted design
   B <- 7
