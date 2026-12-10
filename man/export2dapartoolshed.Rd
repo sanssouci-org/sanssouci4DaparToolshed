@@ -2,16 +2,30 @@
 % Please edit documentation in R/export2dapartoolshed.R
 \name{export2dapartoolshed}
 \alias{export2dapartoolshed}
-\alias{export2dapartoolshed.SansSouci4DT}
+\alias{export2dapartoolshed.sanssouci4DT}
 \title{Extract selection and post hoc bound to QFeature object}
 \usage{
-export2dapartoolshed(sanssouci_obj, pval_thr, logfc_thr, qfeature_obj = NULL)
+export2dapartoolshed(
+  sanssouci_obj,
+  ref_family_obj,
+  pval_thr,
+  logfc_thr,
+  qfeature_obj = NULL
+)
 
-\method{export2dapartoolshed}{SansSouci4DT}(sanssouci_obj, pval_thr, logfc_thr, qfeature_obj = NULL)
+\method{export2dapartoolshed}{sanssouci4DT}(
+  sanssouci_obj,
+  ref_family_obj,
+  pval_thr,
+  logfc_thr,
+  qfeature_obj = NULL
+)
 }
 \arguments{
-\item{sanssouci_obj}{An object of class \code{SansSouci4DT} which must be
-calibrated (see sanssouci::fit function).}
+\item{sanssouci_obj}{An object of class \code{sanssouci4DT}.}
+
+\item{ref_family_obj}{A ref_family_* object. Must be calibrated using the
+function \code{sanssouci::fit} on the \code{sanssouci4DT} object.}
 
 \item{pval_thr}{A \code{numeric(1)}, threshold on pvalues.}
 
@@ -46,7 +60,7 @@ If qfeature_obj is not NULL, returns a \code{QFeature} with the previously
 described data.frame stored in \code{metadata(qfeature_obj)$posthoc_selection}.
 }
 \description{
-Extract selection and post hoc bound form a \code{SansSouci4DT} object to either a
+Extract selection and post hoc bound form a \code{sanssouci4DT} object to either a
 \code{data.frame} a \code{QFeatures}.
 This function can be executed multiple times on a given \code{QFeatures} with
 different thresholds.
@@ -72,10 +86,18 @@ coldata <- data.frame(
 rownames(coldata) <- coldata$quantCols
 SummarizedExperiment::colData(obj) <- coldata
 
-ss_obj <- SansSouci4DT(obj)
-ss_obj <- sanssouci::fit(ss_obj, alpha = 0.5)
+ssd_obj <- sanssouci4DT(obj)
+ss_obj <- sanssouci::fit(ssd_obj,
+  setting = "kFWER",
+  method = "lambda-calibration",
+  n_permutations = 100, alpha = 0.5
+)
 
-res <- export2dapartoolshed(ss_obj, 0.1, 0.5, qfeature_obj = obj)
+res <- export2dapartoolshed(
+  sanssouci_obj = ssd_obj, ref_family_obj = ss_obj,
+  pval_thr = 0.1, logfc_thr = 0.5,
+  qfeature_obj = obj
+)
 }
 \author{
 Nicolas Enjalbert Courrech

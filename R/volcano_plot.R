@@ -1,12 +1,13 @@
 #' @title Volcano plot
 #'
 #' @description
-#' Create a volcano plot from a `SansSouci4DT` object. This volcano plot is made
+#' Create a volcano plot from a `sanssouci4DT` object. This volcano plot is made
 #' with `ggplot2` and indicates the number of selected proteins with the given
 #' thresholds, as well as the minimal number of true positives.
 #'
-#' @param x A `SansSouci4DT` object. Must be calibrated using the
-#' function `sanssouci::fit`.
+#' @param x A `sanssouci4DT` object.
+#' @param ref_family_obj A ref_family_* object. Must be calibrated using the
+#' function `sanssouci::fit` on the `sanssouci4DT` object.
 #' @param pval_thr A `numeric(1)` which is the p-value threshold under which
 #' proteins are selected.
 #' @param qval_thr A `numeric(1)` which is the q-value threshold under which
@@ -31,7 +32,7 @@
 #'
 #' @author Manon Gaudin, Nicolas Enjalbert Courrech
 #'
-#' @exportS3Method sanssouci::volcanoPlot
+#' @exportS3Method sanssouci::volcano_plot
 #'
 #' @examples
 #' library(sanssouci)
@@ -40,7 +41,7 @@
 #' X <- as.data.frame(matrix(rnorm(n * p), ncol = n))
 #' colnames(X) <- paste0("S", seq_len(n))
 #' X[, "names"] <- paste0("Prot", seq_len(p))
-#' group <- rep(c(1, 0), length.out = n)
+#' group <- rep(c(0, 1), length.out = n)
 #' obj <- QFeatures::readQFeatures(X,
 #'   quantCols = seq_len(n),
 #'   fnames = "names",
@@ -55,39 +56,52 @@
 #' rownames(coldata) <- coldata$quantCols
 #' SummarizedExperiment::colData(obj) <- coldata
 #'
-#' ss_obj <- SansSouci4DT(obj)
-#' ss_obj <- sanssouci::fit(ss_obj, alpha = 0.5, B = 100)
+#' ssd_obj <- sanssouci4DT(obj)
+#' ss_obj <- sanssouci::fit(ssd_obj,
+#'   alpha = 0.5, n_permutations = 100,
+#'   setting = "kFWER", method = "lambda-calibration"
+#' )
 #'
-#' volcanoPlot(ss_obj, pval_thr = 0.5, logfc_thr = 0.05)
+#' volcano_plot(
+#'   x = ssd_obj, ref_family_obj = ss_obj,
+#'   pval_thr = 0.5, logfc_thr = 0.05
+#' )
 #' \dontrun{
-#' volcanoPlot(ss_obj, pval_thr = 0.5, logfc_thr = 0.05, interactive = TRUE)
+#' volcano_plot(ss_obj, pval_thr = 0.5, logfc_thr = 0.05, interactive = TRUE)
 #' }
 #'
-volcanoPlot.SansSouci4DT <- function(x,
-                                     pval_thr = 1,
-                                     qval_thr = 1,
-                                     logfc_thr = 0,
-                                     conditions = NULL,
-                                     pal = NULL,
-                                     interactive = FALSE, ...) {
+volcano_plot.sanssouci4DT <- function(x,
+                                      ref_family_obj,
+                                      pval_thr = 1,
+                                      qval_thr = 1,
+                                      logfc_thr = 0,
+                                      conditions = NULL,
+                                      pal = NULL,
+                                      interactive = FALSE, ...) {
   if (missing(x)) {
     stop("'x' is required.")
   }
   sanssouci_object <- x
-  if (is.null(sanssouci::pValues(sanssouci_object))) {
-    stop("'sanssouci_object' has no p-values associated.
-         ('pValues(sanssouci_object)' returns NULL)")
+  p_values <- sanssouci::get_p_values(sanssouci_object)
+  fold_changes <- sanssouci::get_fold_changes(sanssouci_object)
+  if (is.null(p_values)) {
+    stop(
+      "'sanssouci_object' has no p-values associated.",
+      " ('get_p_values(sanssouci_object)' returns NULL)"
+    )
   }
-  if (is.null(sanssouci::foldChanges(sanssouci_object))) {
-    stop("'sanssouci_object' has no fold-changes associated.
-         ('foldChanges(sanssouci_object)' returns NULL)")
+  if (is.null(fold_changes)) {
+    stop(
+      "'sanssouci_object' has no fold-changes associated.",
+      "('get_fold_changes(sanssouci_object)' returns NULL)"
+    )
   }
-  if (length(sanssouci::pValues(sanssouci_object)) !=
-        length(sanssouci::foldChanges(sanssouci_object))) {
-    stop("p-values and fold-changes associated to 'sanssouci_object'
-         must be of equal length.
-    ('pValues(sanssouci_object)' and 'foldChanges(sanssouci_object)'
-         are not of equal length)")
+  if (length(p_values) != length(fold_changes)) {
+    stop(
+      "p-values and fold-changes associated to 'sanssouci_object'",
+      "must be of equal length. ('get_p_values(sanssouci_object)' and",
+      "'get_fold_changes(sanssouci_object)' are not of equal length)."
+    )
   }
   if (!is.numeric(pval_thr)) {
     stop("'pval_thr' must be numeric.")
@@ -127,6 +141,23 @@ volcanoPlot.SansSouci4DT <- function(x,
     warning("Filtering both on p-values and BH-adjusted p-values")
   }
 
+  ### check ref_family_obj
+  if (is.null(ref_family_obj)) {
+    stop("'ref_family_obj' can not be NULL")
+  } else if (!inherits(ref_family_obj, "ref_family_kfwer")) {
+    stop("'ref_family_obj' must be a 'ref_family_kfwer' class object.")
+  } else if (is.null(sanssouci::get_p_values(ref_family_obj))) {
+    stop(
+      "'ref_family_object' must contain a vector of p-values in",
+      " $p_values and get with get_p_values()."
+    )
+  } else if (is.null(sanssouci::get_thresholds(ref_family_obj))) {
+    stop(
+      "'ref_family_object' must contains a vector of thresholds in",
+      " $thr and get with get_thresholds."
+    )
+  }
+
   if (is.null(pal)) {
     pal <- c(Out = "gray", In = "orange", "white")
   } else if (length(pal) != 2) {
@@ -136,11 +167,11 @@ volcanoPlot.SansSouci4DT <- function(x,
     pal <- c(Out = pal[1], In = pal[2], "white")
   }
 
-  p <- volcanoPlot(
-    x = as.vector(sanssouci::foldChanges(sanssouci_object)),
-    p_value = as.vector(sanssouci::pValues(sanssouci_object)),
-    thr = sanssouci::thresholds(sanssouci_object),
-    p_value_bound = sanssouci::pValues(sanssouci_object),
+  p <- volcano_plot(
+    x = as.vector(fold_changes),
+    p_values = as.vector(p_values),
+    thr = sanssouci::get_thresholds(ref_family_obj),
+    p_value_bound = sanssouci::get_p_values(ref_family_obj),
     p = pval_thr,
     q = qval_thr,
     r = logfc_thr,
@@ -160,9 +191,7 @@ volcanoPlot.SansSouci4DT <- function(x,
   }
 
   if (interactive) {
-    p <- plotly::ggplotly(p + ggplot2::labs(y = "p-value (-log10 scale)"),
-      tooltip = "text"
-    ) |>
+    p <- plotly::ggplotly(p, tooltip = "text") |>
       plotly::layout(
         margin = list(t = 60, b = 70)
       )

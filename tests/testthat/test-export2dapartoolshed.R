@@ -9,7 +9,8 @@ numdata <- data.frame(
 )
 nb_prot <- nrow(numdata)
 nb_samples <- ncol(numdata) - 1
-qfeature_obj <- QFeatures::readQFeatures(numdata,
+qfeature_obj <- QFeatures::readQFeatures(
+  numdata,
   quantCols = seq_len(4),
   fnames = "names", name = "datatest"
 )
@@ -22,17 +23,21 @@ coldata <- data.frame(
 rownames(coldata) <- coldata$quantCols
 SummarizedExperiment::colData(qfeature_obj) <- coldata
 
-sanssouci_init <- SansSouci4DT(qfeature_obj)
+sanssouci_init <- sanssouci4DT(qfeature_obj)
 
 B <- 0
-sanssouci_obj <- fit(sanssouci_init, B = B, alpha = 0.5)
+ref_fam_obj <- fit(sanssouci_init,
+  n_permutations = B,
+  alpha = 0.5,
+  setting = "kFWER",  method = "Simes"
+)
 
 
 test_that("Unit/fctal test of export2dapartoolshed : good", {
   ## dont give qfeature_obj ; expect data.frame object
   pval_thr <- 0.5
   logFC_thr <- 0.001
-  res <- export2dapartoolshed(sanssouci_obj,
+  res <- export2dapartoolshed(sanssouci_init, ref_fam_obj,
     pval_thr = pval_thr,
     logfc_thr = logFC_thr
   )
@@ -41,36 +46,38 @@ test_that("Unit/fctal test of export2dapartoolshed : good", {
   expect_equal(colnames(res), c("name_prot", "pval", "logFC", "sel_1"))
   expect_equal(names(attributes(res)), c(
     "names", "row.names", "nb_permutation",
-    "rowTestFun", "class"
+    "row_test_fun", "class"
   ))
 
-  sanssouci_obj_tmp <- sanssouci_obj
-  rownames(sanssouci_obj_tmp$input$Y) <- NULL
-  res2 <- export2dapartoolshed(sanssouci_obj_tmp,
+  sanssouci_init_tmp <- sanssouci_init
+  rownames(sanssouci_init_tmp$Y) <- NULL
+  res2 <- export2dapartoolshed(
+    sanssouci_init_tmp,
+    ref_fam_obj,
     pval_thr = pval_thr,
     logfc_thr = logFC_thr
   )
 
-  expect_equal(res2$name_prot, seq_len(10))
+  expect_equal(res2$name_prot, seq(10))
 
-  # expect_equal(names(attributes(res$sel_1)), c("thr_pval", "thr_logFC",
-  #                                              "n_sel",
-  #                                       "FDP", "TP")) # tested with consistenc
   expect_equal(dim(res), c(nb_prot, 4))
   expect_equal(res$name_prot, numdata$names)
 
   ## Consistency with sanssouci
-  pval <- pValues(sanssouci_obj)
-  logFC <- foldChanges(sanssouci_obj)
+  pval <- get_p_values(sanssouci_init)
+  logFC <- get_fold_changes(sanssouci_init)
   S <- (pval < pval_thr) & (abs(logFC) > logFC_thr)
-  PHB <- predict(sanssouci_obj, S = which(S), what = c("FDP", "TP"))
+  PHB <- predict(ref_fam_obj,
+    selection = which(S),
+    what = c("FDP", "TP")
+  )
 
   expect_equal(as.vector(res$pval), as.vector(pval))
   expect_equal(as.vector(res$logFC), as.vector(logFC))
   expect_equal(as.vector(res$sel_1), as.vector(S * 1))
 
   expect_equal(attr(res, "nb_permutation"), B)
-  expect_equal(attr(res, "rowTestFun"), "rowWelchTests")
+  expect_equal(attr(res, "row_test_fun"), "row_limma_tests")
 
   expect_equal(
     attributes(res$sel_1),
@@ -88,7 +95,8 @@ test_that("Unit/fctal test of export2dapartoolshed : good", {
 
   res1 <- export2dapartoolshed(
     qfeature_obj = qfeature_obj,
-    sanssouci_obj = sanssouci_obj,
+    sanssouci_obj = sanssouci_init,
+    ref_family_obj = ref_fam_obj,
     pval_thr = pval_thr,
     logfc_thr = logFC_thr
   )
@@ -98,26 +106,25 @@ test_that("Unit/fctal test of export2dapartoolshed : good", {
   expect_equal(colnames(res), c("name_prot", "pval", "logFC", "sel_1"))
   expect_equal(names(attributes(res)), c(
     "names", "row.names", "nb_permutation",
-    "rowTestFun", "class"
+    "row_test_fun", "class"
   ))
-  # expect_equal(names(attributes(res$sel_1)), c("thr_pval", "thr_logFC",
-  #                                              "n_sel",
-  #                                       "FDP", "TP")) # tested with consistenc
   expect_equal(dim(res), c(nb_prot, 4))
   expect_equal(res$name_prot, numdata$names)
 
   ## Consistency with sanssouci
-  pval <- pValues(sanssouci_obj)
-  logFC <- foldChanges(sanssouci_obj)
+  pval <- get_p_values(sanssouci_init)
+  logFC <- get_fold_changes(sanssouci_init)
   S <- (pval < pval_thr) & (abs(logFC) > logFC_thr)
-  PHB <- predict(sanssouci_obj, S = which(S), what = c("FDP", "TP"))
+  PHB <- predict(ref_fam_obj,
+    selection = which(S), what = c("FDP", "TP")
+  )
 
   expect_equal(as.vector(res$pval), as.vector(pval))
   expect_equal(as.vector(res$logFC), as.vector(logFC))
   expect_equal(as.vector(res$sel_1), as.vector(S * 1))
 
   expect_equal(attr(res, "nb_permutation"), B)
-  expect_equal(attr(res, "rowTestFun"), "rowWelchTests")
+  expect_equal(attr(res, "row_test_fun"), "row_limma_tests")
 
   expect_equal(
     attributes(res$sel_1),
@@ -134,7 +141,8 @@ test_that("Unit/fctal test of export2dapartoolshed : good", {
   logFC_thr2 <- 0.04
   res2 <- export2dapartoolshed(
     qfeature_obj = res1,
-    sanssouci_obj = sanssouci_obj,
+    sanssouci_obj = sanssouci_init,
+    ref_family_obj = ref_fam_obj,
     pval_thr = pval_thr2,
     logfc_thr = logFC_thr2
   )
@@ -144,26 +152,25 @@ test_that("Unit/fctal test of export2dapartoolshed : good", {
   expect_equal(colnames(res), c("name_prot", "pval", "logFC", "sel_1", "sel_2"))
   expect_equal(names(attributes(res)), c(
     "names", "row.names", "nb_permutation",
-    "rowTestFun", "class"
+    "row_test_fun", "class"
   ))
-  # expect_equal(names(attributes(res$sel_1)), c("thr_pval", "thr_logFC",
-  #                                              "n_sel",
-  #                                       "FDP", "TP")) # tested with consistenc
   expect_equal(dim(res), c(nb_prot, 5))
   expect_equal(res$name_prot, numdata$names)
 
   ## Consistency with sanssouci : sel_1 is not modified
-  pval <- pValues(sanssouci_obj)
-  logFC <- foldChanges(sanssouci_obj)
+  pval <- get_p_values(sanssouci_init)
+  logFC <- get_fold_changes(sanssouci_init)
   S <- (pval < pval_thr) & (abs(logFC) > logFC_thr)
-  PHB <- predict(sanssouci_obj, S = which(S), what = c("FDP", "TP"))
+  PHB <- predict(ref_fam_obj,
+    selection = which(S), what = c("FDP", "TP")
+  )
 
   expect_equal(as.vector(res$pval), as.vector(pval))
   expect_equal(as.vector(res$logFC), as.vector(logFC))
   expect_equal(as.vector(res$sel_1), as.vector(S * 1))
 
   expect_equal(attr(res, "nb_permutation"), B)
-  expect_equal(attr(res, "rowTestFun"), "rowWelchTests")
+  expect_equal(attr(res, "row_test_fun"), "row_limma_tests")
 
   expect_equal(
     attributes(res$sel_1),
@@ -178,7 +185,9 @@ test_that("Unit/fctal test of export2dapartoolshed : good", {
 
   ## Consistency with sanssouci : test sel_2
   S <- (pval < pval_thr2) & (abs(logFC) > logFC_thr2)
-  PHB <- predict(sanssouci_obj, S = which(S), what = c("FDP", "TP"))
+  PHB <- predict(ref_fam_obj,
+    selection = which(S), what = c("FDP", "TP")
+  )
 
   expect_equal(as.vector(res$sel_2), as.vector(S * 1))
 
@@ -195,7 +204,7 @@ test_that("Unit/fctal test of export2dapartoolshed : good", {
 })
 
 test_that("Unit test of export2dapartoolshed : errors", {
-  # Errors with sanssouci_obj argument
+  # Errors with ref_fam_obj argument
   expect_error(export2dapartoolshed(
     pval_thr = 1,
     logfc_thr = 1
@@ -210,51 +219,75 @@ test_that("Unit test of export2dapartoolshed : errors", {
   )
 
   # Errors with pval_thr argument
-  expect_error(export2dapartoolshed(
-    sanssouci_obj = sanssouci_obj,
-    logfc_thr = 1
-  ))
-  expect_error(export2dapartoolshed(
-    sanssouci_obj = sanssouci_obj,
-    pval_thr = "1",
-    logfc_thr = 1
-  ))
-  expect_error(export2dapartoolshed(
-    sanssouci_obj = sanssouci_obj,
-    pval_thr = c(1, 1),
-    logfc_thr = 1
-  ))
-  expect_error(export2dapartoolshed(
-    sanssouci_obj = sanssouci_obj,
-    pval_thr = -1,
-    logfc_thr = 1
-  ))
+  expect_error(
+    export2dapartoolshed(
+      sanssouci_obj = sanssouci_init,
+      ref_family_obj = ref_fam_obj,
+      logfc_thr = 1
+    ),
+    "'pval_thr' is required."
+  )
+
+  expect_error(
+    export2dapartoolshed(
+      sanssouci_obj = sanssouci_init,
+      ref_family_obj = ref_fam_obj,
+      pval_thr = "1",
+      logfc_thr = 1
+    ),
+    "'pval_thr' must be numeric."
+  )
+
+  expect_error(
+    export2dapartoolshed(
+      sanssouci_obj = sanssouci_init,
+      ref_family_obj = ref_fam_obj,
+      pval_thr = c(1, 1),
+      logfc_thr = 1
+    ),
+    "'pval_thr' must be of length 1."
+  )
+
+  expect_error(
+    export2dapartoolshed(
+      sanssouci_obj = sanssouci_init,
+      ref_family_obj = ref_fam_obj,
+      pval_thr = -1,
+      logfc_thr = 1
+    ),
+    "'pval_thr' must be between 0 and 1."
+  )
 
   # Errors with logfc_thr argument
   expect_error(export2dapartoolshed(
-    sanssouci_obj = sanssouci_obj,
+    sanssouci_obj = sanssouci_init,
+    ref_family_obj = ref_fam_obj,
     pval_thr = 1,
-  ))
+  ), "'logfc_thr' is required.")
   expect_error(export2dapartoolshed(
-    sanssouci_obj = sanssouci_obj,
+    sanssouci_obj = sanssouci_init,
+    ref_family_obj = ref_fam_obj,
     pval_thr = 1,
     logfc_thr = "1"
-  ))
+  ), "'logfc_thr' must be numeric.")
   expect_error(export2dapartoolshed(
-    sanssouci_obj = sanssouci_obj,
+    sanssouci_obj = sanssouci_init,
+    ref_family_obj = ref_fam_obj,
     pval_thr = 1,
     logfc_thr = c(1, 1)
-  ))
+  ), "'logfc_thr' must be of length 1.")
   expect_error(export2dapartoolshed(
-    sanssouci_obj = sanssouci_obj,
+    sanssouci_obj = sanssouci_init,
+    ref_family_obj = ref_fam_obj,
     pval_thr = 1,
     logfc_thr = -1
-  ))
+  ), "'logfc_thr' must be positive.")
 
   # Do not give a qfeatures object
   expect_error(
     export2dapartoolshed(
-      sanssouci_obj = sanssouci_obj,
+      sanssouci_obj = sanssouci_init,
+      ref_family_obj = ref_fam_obj,
       qfeature_obj = 10,
       pval_thr = 1,
       logfc_thr = 1
@@ -265,41 +298,54 @@ test_that("Unit test of export2dapartoolshed : errors", {
 
   res1 <- export2dapartoolshed(
     qfeature_obj = qfeature_obj,
-    sanssouci_obj = sanssouci_obj,
+    sanssouci_obj = sanssouci_init,
+    ref_family_obj = ref_fam_obj,
     pval_thr = 0.5,
     logfc_thr = 0.5
   )
   # try to use another calibration parameters : B
-  sanssouci_obj_F <- fit(sanssouci_init, alpha = 0.5, B = 1)
+  ref_fam_obj_F <- expect_warning(fit(sanssouci_init,
+    alpha = 0.5,
+    n_permutations = 2, setting = "kFWER",
+    method = "lambda-calibration"
+  )
+  )
   expect_error(
     export2dapartoolshed(
-      sanssouci_obj = sanssouci_obj_F,
+      sanssouci_obj = sanssouci_init,
+      ref_family_obj = ref_fam_obj_F,
       pval_thr = 1,
       qfeature_obj = res1,
       logfc_thr = 1
     ),
-    regexp = "Number of permutation used must be  0 as previously saved."
+    regexp = paste("Number of permutation used must be  ", B,
+                   " as previously saved.", sep = "")
   )
   # try to use another calibration parameters : rowTestFun
-  sanssouci_obj_F <- fit(sanssouci_init,
-    alpha = 0.5,
-    rowTestFUN = rowWilcoxonTests, B = 0
+  ssd4DT_F <- sanssouci4DT(qfeature_obj,
+    row_test_fun = sanssouci::row_welch_tests
+  )
+  ref_fam_obj_F <- fit(ssd4DT_F,
+    alpha = 0.5, n_permutations = B, setting = "kFWER",
+    method = "lambda-calibration"
   )
   expect_error(
     export2dapartoolshed(
-      sanssouci_obj = sanssouci_obj_F,
+      sanssouci_obj = ssd4DT_F,
+      ref_family_obj = ref_fam_obj_F,
       pval_thr = 1,
       qfeature_obj = res1,
       logfc_thr = 1
     ),
-    regexp = "Test function used must be  rowWelchTests as previously saved."
+    regexp = "Test function used must be  row_limma_tests as previously saved."
   )
 })
 
 test_that("Unit test of getPostHocBound", {
   pval_thr <- 0.5
   logFC_thr <- 0.001
-  qf_obj_PH <- export2dapartoolshed(sanssouci_obj,
+  qf_obj_PH <- export2dapartoolshed(sanssouci_init,
+    ref_fam_obj,
     pval_thr = pval_thr,
     logfc_thr = logFC_thr,
     qfeature_obj = qfeature_obj
@@ -310,7 +356,7 @@ test_that("Unit test of getPostHocBound", {
   expect_equal(names(res), c("pval_thr", "logfc_thr", "n_sel", "FDP", "TP"))
   expect_equal(res$pval_thr, pval_thr)
   expect_equal(res$logfc_thr, logFC_thr)
-  expect_equal(res$n_sel, 5)
+  expect_equal(res$n_sel, 6)
   expect_equal(res$FDP, 1)
   expect_equal(res$TP, 0)
 

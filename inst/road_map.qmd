@@ -17,7 +17,7 @@ Le package contiendra :
   
   - Fonction de wrapp pour importer un objet DAPAR dans un objet sanssouci [DAPARtoolshed ; sanssouci]
   - Fonction choix de B -> recommandation du choix de B pour l'utilisateur 
-  - Fonction de test Limma : rowLimmaTest + fonction de base [limma]
+  - Fonction de test Limma : row_limma_tests + fonction de base [limma]
   - Fonction pour tracer le VP [ggplot2 / plotly]
   - Fonction de sortie vers l'objet DAPAR
   

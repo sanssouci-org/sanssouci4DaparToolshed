@@ -51,7 +51,7 @@ To install `DaparToolshed` :
 if (!requireNamespace("BiocManager", quietly = TRUE)) {
   install.packages("BiocManager")
 }
-if (!requireNamespace("DaparToolshed", quietly = TRUE)) pak::pak("edyp-lab/DaparToolshed")
+if (!requireNamespace("DaparToolshed", quietly = TRUE)) pak::pak("DaparToolshed")
 if (!requireNamespace("Pirat", quietly = TRUE)) pak::pak("Pirat")
 ```
 
@@ -403,7 +403,7 @@ The default method is called the Simes method. When the number of samples per co
 
 ### Initialisation of SansSouci object
 
-The first step is to init a `SansSouci` object. More precisely, we init a `SansSouci4DT` object which provide a `SansSouci` object for the `DaparToolshed` pipeline described in this vignette. 
+The first step is to init a `SansSouci` object. More precisely, we init a `sanssouci4DT` object which provide a `SansSouci` object for the `DaparToolshed` pipeline described in this vignette. 
 
 ```{r}
 if (!require(sanssouci4DaparToolshed)) {
@@ -416,7 +416,9 @@ if (!require(sanssouci)) {
 }
 library(sanssouci)
 
-sanssouci_object <- SansSouci4DT(obj_selectcond)
+sanssouci_object <- sanssouci4DT(obj_selectcond,
+                                 row_test_fun = sanssouci::row_welch_tests,
+                                 alternative = "two.sided")
 ```
 
 ### Hypothesis testing and post hoc calibration 
@@ -426,15 +428,14 @@ The parameter `alpha` is the error level such that the confidence level $1-\alph
 
 The statistical test and the number of permutations $B$ depend on the number $n$ of samples per condition @enjalbert2022powerful:
 
-- If $n \geq 10$, then use `rowTestFUN = sanssouci::rowWelchTests` and `B = 1000`. The calibrated Simes method will be used. 
-- If $n \leq 10$, then replace the Welch $t$-test by a moderated test, like `limma`~@limma, using the parameters `rowTestFUN = sanssouci4DaparToolshed::rowLimmaTest` and `B = 0`. The Simes method will be used.
+- If $n \geq 10$, then use `rowTestFUN = sanssouci::row_welch_tests` and `B = 1000`. The calibrated Simes method will be used. 
+- If $n \leq 10$, then replace the Welch $t$-test by a moderated test, like `limma`~@limma, using the parameters `rowTestFUN = sanssouci4DaparToolshed::row_limma_tests` and `B = 0`. The Simes method will be used.
 
 The running example data thus correspond to the first case. 
 
 
 ```{r}
 alpha <- 0.5
-rowTestFUN <- sanssouci::rowWelchTests
 B <- 1000
 ```
 
@@ -443,16 +444,17 @@ To compute p-values, fold change and the post hoc bounds calibration, please use
 ```{r}
 sanssouci_object_cal <- fit(sanssouci_object,
   alpha = alpha,
-  rowTestFUN = rowTestFUN, B = B
+  n_permutations = B,
+  setting = "kFWER", method = "lambda-calibration"
 )
-sanssouci_object_cal
+# sanssouci_object_cal
 ```
 
-From the `sanssouci_object_cal`, the p-values and the log fold change can be extract using, respectively, `sanssouci::pValues()` and `sanssouci::foldChanges()` functions.
+From the `sanssouci_object`, the p-values and the log fold change can be extract using, respectively, `sanssouci::get_p_values()` and `sanssouci::get_fold_changes()` functions.
 
 ```{r}
-pval <- as.vector(pValues(sanssouci_object_cal))
-logFC <- as.vector(foldChanges(sanssouci_object_cal))
+pval <- as.vector(get_p_values(sanssouci_object))
+logFC <- as.vector(get_fold_changes(sanssouci_object))
 ```
 
 
@@ -464,8 +466,9 @@ Then, the volcano plot can be drawn. You can make any selection you want, *post 
 pval_threshold <- 0.01
 logfc_threshold <- 0.04
 
-volcanoPlot(
-  sanssouci_object_cal,
+volcano_plot(
+  sanssouci_object,
+  ref_family_obj = sanssouci_object_cal,
   pval_thr = pval_threshold,
   logfc_thr = logfc_threshold, interactive = FALSE
 )
@@ -477,10 +480,11 @@ You can iteratively refine the thresholds as many times as necessary. The statis
 
 ### Extraction of selected proteins
 
-You can save the selection in the `QFeatures` object with the `export2dapartoolshed` function. Please use the fitted `SansSouci4DT` object and provide the thresholds on p-values and log fold change. 
+You can save the selection in the `QFeatures` object with the `export2dapartoolshed` function. Please use the fitted `sanssouci4DT` object and provide the thresholds on p-values and log fold change. 
 
 ```{r}
 obj_selectcond <- export2dapartoolshed(
+  sanssouci_object,
   sanssouci_object_cal,
   pval_thr = pval_threshold,
   logfc_thr = logfc_threshold,

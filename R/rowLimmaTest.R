@@ -24,12 +24,12 @@
 #' n <- 38
 #' mat <- matrix(rnorm(m * n), ncol = n)
 #' categ <- rep(c(0, 1), times = c(27, n - 27))
-#' res <- rowLimmaTest(mat, categ, alternative = "two.sided")
+#' res <- row_limma_tests(mat, categ, alternative = "two.sided")
 #'
 #' # If categ is a matrix
 #' categ_mat <- replicate(10, sample(categ))
-#' res <- rowLimmaTest(mat, categ_mat, alternative = "two.sided")
-rowLimmaTest <- function(X, categ, alternative = c("two.sided")) {
+#' res <- row_limma_tests(mat, categ_mat, alternative = "two.sided")
+row_limma_tests <- function(X, categ, alternative = c("two.sided")) {
   categ <- as.matrix(categ)
   B <- ncol(categ)
   p.value <- matrix(NA, nrow = nrow(X), ncol = B)
@@ -44,7 +44,7 @@ rowLimmaTest <- function(X, categ, alternative = c("two.sided")) {
     p.value <- as.vector(p.value)
     logFC <- as.vector(logFC)
   }
-  return(list(p.value = p.value, estimate = logFC))
+  return(list(p_value = p.value, estimate = logFC))
 }
 
 #' @title Wrapper of limma Differential Expression Analysis pipeline
@@ -72,7 +72,7 @@ rowLimmaTest <- function(X, categ, alternative = c("two.sided")) {
 #' res <- limmaAnalyses(Y, groups)
 #'
 limmaAnalyses <- function(Y, groups) {
-  categCheck(groups, ncol(Y))
+  .check_groups(groups, ncol(Y))
   groups <- as.factor(groups)
   # Create design matrix with no intercepts
   design.matrix <- stats::model.matrix(~ 0 + groups)

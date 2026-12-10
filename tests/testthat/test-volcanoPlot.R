@@ -1,19 +1,24 @@
-test_that("Unit test for volcanoPlot", {
+test_that("Unit test for volcano_plot", {
   n <- 20
   p <- 32
-  X <- matrix(rnorm(n * p), ncol = n)
+  Y <- matrix(rnorm(n * p), ncol = n)
   group <- rep(c(1, 0), length.out = n)
-  ss_obj <- SansSouci(Y = X, group = group)
-  ss_obj <- as.SansSouci4DT(ss_obj)
-  ss_obj_fit <- fit(ss_obj, alpha = 0.5, B = 100)
+  ss_obj <- new_sanssouci_data(Y = Y, X = group)
+  ss_obj <- as.sanssouci4DT(ss_obj)
+  ss_obj_fit <- fit_kfwer(ss_obj,
+    alpha = 0.5, n_permutations = 100,
+    method = "lambda-calibration"
+  )
 
-  res <- volcanoPlot(
-    x = ss_obj_fit,
+  res <- volcano_plot(
+    x = ss_obj,
+    ref_family_obj = ss_obj_fit,
     pval_thr = 0.5,
     logfc_thr = 0.05
   )
-  resplotly <- volcanoPlot(
-    x = ss_obj_fit,
+  resplotly <- volcano_plot(
+    x = ss_obj,
+    ref_family_obj = ss_obj_fit,
     pval_thr = 0.5,
     logfc_thr = 0.05,
     interactive = TRUE
@@ -25,132 +30,165 @@ test_that("Unit test for volcanoPlot", {
 
   # tester si il y a des erreurs en entrée
   ss_obj_fit_nopval <- ss_obj_fit
-  ss_obj_fit_nopval$output$p.value <- NULL
-  expect_error(res <- volcanoPlot(
-    x = ss_obj_fit_nopval,
+  ss_obj_fit_nopval$p_values <- NULL
+  expect_error(res <- volcano_plot(
+    x = ss_obj,
+    ref_family_obj = ss_obj_fit_nopval,
     pval_thr = 0.5,
     logfc_thr = 0.05
-  ))
+  ), regexp = "must contain a vector of p-values")
 
-  ss_obj_fit_noFC <- ss_obj_fit
-  ss_obj_fit_noFC$output$estimate <- NULL
-  expect_error(res <- volcanoPlot(
-    x = ss_obj_fit_noFC,
+  # tester si il y a des erreurs en entrée
+  ss_obj_nopval <- ss_obj
+  ss_obj_nopval$p_values <- NULL
+  expect_error(res <- volcano_plot(
+    x = ss_obj_nopval,
+    ref_family_obj = ss_obj_fit,
     pval_thr = 0.5,
     logfc_thr = 0.05
-  ))
+  ), regexp = "has no p-values associated.")
 
-  ss_obj_fit_noteq <- ss_obj_fit
-  ss_obj_fit_noteq$output$estimate <- ss_obj_fit_noteq$output$estimate[-1]
-  expect_error(res <- volcanoPlot(
-    x = ss_obj_fit_noteq,
+  ss_obj_noFC <- ss_obj
+  ss_obj_noFC$estimates <- NULL
+  expect_error(res <- volcano_plot(
+    x = ss_obj_noFC,
+    ref_family_obj = ss_obj_fit,
     pval_thr = 0.5,
     logfc_thr = 0.05
-  ))
+  ), regexp = "has no fold-changes associated")
 
-  expect_error(res <- volcanoPlot(
+
+  ss_obj_noteq <- ss_obj
+  ss_obj_noteq$estimates <- ss_obj_noteq$estimates[-1]
+  expect_error(res <- volcano_plot(
+    x = ss_obj_noteq,
+    ref_family_obj = ss_obj_fit,
+    pval_thr = 0.5,
+    logfc_thr = 0.05
+  ), regexp = "must be of equal length.")
+
+  expect_error(res <- volcano_plot(
     pval_thr = 0.5,
     logfc_thr = 0.05
   ))
-  expect_error(res <- volcanoPlot.SansSouci4DT())
-  expect_error(res <- volcanoPlot(
+  expect_error(res <- volcano_plot.sanssouci4DT())
+  expect_error(res <- volcano_plot.sanssouci4DT(
     x = matrix(2),
     pval_thr = 0.5,
     logfc_thr = 0.05
   ))
-  expect_error(res <- volcanoPlot(
-    x = ss_obj_fit,
+  expect_error(res <- volcano_plot(
+    x = ss_obj,
+    ref_family_obj = ss_obj_fit,
     pval_thr = "0.5",
     logfc_thr = 0.05
-  ))
-  expect_error(res <- volcanoPlot(
-    x = ss_obj_fit,
+  ), regexp = "'pval_thr' must be numeric")
+  expect_error(res <- volcano_plot(
+    x = ss_obj,
+    ref_family_obj = ss_obj_fit,
     pval_thr = c(0.5, 1),
     logfc_thr = 0.05
-  ))
-  expect_error(res <- volcanoPlot(
-    x = ss_obj_fit,
+  ), regexp = "'pval_thr' must be of length 1")
+  expect_error(res <- volcano_plot(
+    x = ss_obj,
+    ref_family_obj = ss_obj_fit,
     pval_thr = 1.5,
     logfc_thr = 0.05
-  ))
-  expect_error(res <- volcanoPlot(
-    x = ss_obj_fit,
+  ), "'pval_thr' must be between 0 and 1.")
+  expect_error(res <- volcano_plot(
+    x = ss_obj,
+    ref_family_obj = ss_obj_fit,
     pval_thr = -0.5,
     logfc_thr = 0.05
-  ))
+  ), regexp = "'pval_thr' must be between 0 and 1.")
 
-  expect_error(res <- volcanoPlot(
-    x = ss_obj_fit,
+  ## trest qval_thr parameter
+  expect_error(res <- volcano_plot(
+    x = ss_obj,
+    ref_family_obj = ss_obj_fit,
     qval_thr = "0.5",
     logfc_thr = 0.05
-  ))
-  expect_error(res <- volcanoPlot(
-    x = ss_obj_fit,
+  ), regexp = "'qval_thr' must be numeric")
+  expect_error(res <- volcano_plot(
+    x = ss_obj,
+    ref_family_obj = ss_obj_fit,
     qval_thr = c(0.5, 1),
     logfc_thr = 0.05
-  ))
-  expect_error(res <- volcanoPlot(
-    x = ss_obj_fit,
+  ), regexp = "'qval_thr' must be of length 1")
+  expect_error(res <- volcano_plot(
+    x = ss_obj,
+    ref_family_obj = ss_obj_fit,
     qval_thr = 1.5,
     logfc_thr = 0.05
-  ))
-  expect_error(res <- volcanoPlot(
-    x = ss_obj_fit,
+  ), "'qval_thr' must be between 0 and 1")
+  expect_error(res <- volcano_plot(
+    x = ss_obj,
+    ref_family_obj = ss_obj_fit,
     qval_thr = -0.5,
     logfc_thr = 0.05
-  ))
+  ), "'qval_thr' must be between 0 and 1")
 
-  expect_error(res <- volcanoPlot(
-    x = ss_obj_fit,
+  ## test logfc_thr parameter
+  expect_error(res <- volcano_plot(
+    x = ss_obj,
+    ref_family_obj = ss_obj_fit,
     pval_thr = 0.5,
     logfc_thr = "0.05"
-  ))
-  expect_error(res <- volcanoPlot(
-    x = ss_obj_fit,
+  ), "'logfc_thr' must be numeric")
+  expect_error(res <- volcano_plot(
+    x = ss_obj,
+    ref_family_obj = ss_obj_fit,
     pval_thr = 0.5,
     logfc_thr = c(0.05, 1)
-  ))
-  expect_error(res <- volcanoPlot(
-    x = ss_obj_fit,
+  ), "'logfc_thr' must be of length 1")
+  expect_error(res <- volcano_plot(
+    x = ss_obj,
+    ref_family_obj = ss_obj_fit,
     pval_thr = 0.5,
     logfc_thr = -0.05
-  ))
-  expect_warning(res <- volcanoPlot(
-    x = ss_obj_fit,
+  ), regexp = "'logfc_thr' must be positive.")
+  expect_warning(res <- volcano_plot(
+    x = ss_obj,
+    ref_family_obj = ss_obj_fit,
     pval_thr = 0.5,
     qval_thr = 0.5,
     logfc_thr = 0.05
-  ))
-  expect_error(res <- volcanoPlot(
-    x = ss_obj_fit,
+  ), regexp = "Filtering both on p-values and BH-adjusted p-values")
+
+  ## test interactive
+  expect_error(res <- volcano_plot(
+    x = ss_obj,
+    ref_family_obj = ss_obj_fit,
     pval_thr = 0.5,
     logfc_thr = 0.05,
     interactive = "test"
-  ))
-  expect_error(res <- volcanoPlot(
-    x = ss_obj_fit,
+  ), regexp = "'interactive' must be logical.")
+  expect_error(res <- volcano_plot(
+    x = ss_obj,
+    ref_family_obj = ss_obj_fit,
     pval_thr = 0.5,
     logfc_thr = 0.05,
     interactive = c(TRUE, TRUE)
-  ))
+  ), regexp = "'interactive' must be of length 1.")
 })
 
-test_that("Fonctional test for volcanoPlot", {
+test_that("Fonctional test for volcano_plot", {
   n <- 20
   p <- 32
-  X <- matrix(rnorm(n * p), ncol = n)
+  Y <- matrix(rnorm(n * p), ncol = n)
   group <- rep(c(1, 0), length.out = n)
-  ss_obj <- SansSouci(Y = X, groups = group)
-  ss_obj <- as.SansSouci4DT(ss_obj)
-  ss_obj_fit <- fit(ss_obj, alpha = 0.5, B = 100)
+  ss_obj <- new_sanssouci_data(Y = Y, X = group)
+  ss_obj <- as.sanssouci4DT(ss_obj)
+  ss_obj_fit <- fit_kfwer(ss_obj, alpha = 0.5, method = "Simes")
 
-  pval <- as.vector(pValues(ss_obj_fit))
-  logFC <- as.vector(foldChanges(ss_obj_fit))
+  pval <- as.vector(get_p_values(ss_obj))
+  logFC <- as.vector(get_fold_changes(ss_obj))
   S <- which((pval < 0.5) & abs(logFC) > 0.05)
-  PHB <- predict(ss_obj_fit, S = S)
+  PHB <- predict(ss_obj_fit, selection = S)
 
-  res <- volcanoPlot(
-    x = ss_obj_fit,
+  res <- volcano_plot(
+    x = ss_obj,
+    ref_family_obj = ss_obj_fit,
     pval_thr = 0.5,
     logfc_thr = 0.05,
     condition = c("group1", "group0"),
@@ -164,14 +202,16 @@ test_that("Fonctional test for volcanoPlot", {
       length(S),
       " proteins selected\nAt least ",
       PHB[["TP"]],
-      " true positives (FDP \u2264 ",
+      " true positive",
+      ifelse(PHB[["TP"]] == 1, "", "s"),
+      " (FDP \u2264 ",
       sprintf("%.2f", PHB[["FDP"]]),
       ")",
       sep = ""
     )
   )
   expect_equal(res@labels$x, "Fold change (log scale)")
-  expect_equal(res@labels$y, bquote("p-value (-" ~ log[10] ~ "scale)"))
+  expect_equal(res@labels$y, "p-values (-log10 scale)")
 
   point_idx <- which(
     sapply(
@@ -189,8 +229,9 @@ test_that("Fonctional test for volcanoPlot", {
 
   ####### error in condition
   expect_warning(
-    res <- volcanoPlot(
-      x = ss_obj_fit,
+    res <- volcano_plot(
+      x = ss_obj,
+      ref_family_obj = ss_obj_fit,
       pval_thr = 0.5,
       logfc_thr = 0.05,
       conditions = c(
@@ -209,14 +250,16 @@ test_that("Fonctional test for volcanoPlot", {
       length(S),
       " proteins selected\nAt least ",
       PHB[["TP"]],
-      " true positives (FDP \u2264 ",
+      " true positive",
+      ifelse(PHB[["TP"]] == 1, "", "s"),
+      " (FDP \u2264 ",
       sprintf("%.2f", PHB[["FDP"]]),
       ")",
       sep = ""
     )
   )
   expect_equal(res@labels$x, "Fold change (log scale)")
-  expect_equal(res@labels$y, bquote("p-value (-" ~ log[10] ~ "scale)"))
+  expect_equal(res@labels$y, ("p-values (-log10 scale)"))
 
   point_idx <- which(
     sapply(
@@ -233,8 +276,9 @@ test_that("Fonctional test for volcanoPlot", {
   )
 
   ####### error in color palette
-  expect_warning(res <- volcanoPlot(
-    x = ss_obj_fit,
+  expect_warning(res <- volcano_plot(
+    x = ss_obj,
+    ref_family_obj = ss_obj_fit,
     pval_thr = 0.5,
     logfc_thr = 0.05,
     conditions = c("group1", "group0"),
@@ -248,14 +292,16 @@ test_that("Fonctional test for volcanoPlot", {
       length(S),
       " proteins selected\nAt least ",
       PHB[["TP"]],
-      " true positives (FDP \u2264 ",
+      " true positive",
+      ifelse(PHB[["TP"]] == 1, "", "s"),
+      " (FDP \u2264 ",
       sprintf("%.2f", PHB[["FDP"]]),
       ")",
       sep = ""
     )
   )
   expect_equal(res@labels$x, "Fold change (log scale)")
-  expect_equal(res@labels$y, bquote("p-value (-" ~ log[10] ~ "scale)"))
+  expect_equal(res@labels$y, "p-values (-log10 scale)")
 
   point_idx <- which(
     sapply(
