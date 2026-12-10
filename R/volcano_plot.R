@@ -181,13 +181,22 @@ volcano_plot.sanssouci4DT <- function(x,
     feature_label = "protein",
     add_signed_selections = FALSE
   )
+
   if (!is.null(conditions) && length(conditions) == 2) {
-    p@labels$title <- paste0(conditions[1], "_vs_", conditions[2],
+    sanssouci_object$contrast_name <- paste(conditions[1], " vs ",
+      conditions[2],
+      sep = ""
+    )
+  }
+
+  if (!is.null(sanssouci_object$contrast_name)) {
+    p@labels$title <- paste0(sanssouci_object$contrast_name,
       " - ", p@labels$title,
       sep = ""
     )
-  } else if (!is.null(conditions) && length(conditions) != 2) {
-    warning("'conditions' must be of length 2. No title added.")
+    p@labels$x <- paste0(p@labels$x, " - ", sanssouci_object$contrast_name,
+      sep = ""
+    )
   }
 
   if (interactive) {
