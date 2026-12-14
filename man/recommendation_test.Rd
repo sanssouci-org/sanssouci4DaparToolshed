@@ -11,8 +11,8 @@ recommendation_test(groups)
 }
 \value{
 a statistical test function usable in \code{sanssouci}.
-If the smallest group is less than 10, then the \code{row_limma_tests} is returned,
-in the other wise, the \code{sanssouci::row_welch_tests} is returned.
+If the smallest group is less than 10, then the \code{row_limma_tests} is
+returned, in the other wise, the \code{sanssouci::row_welch_tests} is returned.
 }
 \description{
 Recommended statistical test

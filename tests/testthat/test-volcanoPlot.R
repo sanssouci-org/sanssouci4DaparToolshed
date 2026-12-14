@@ -198,7 +198,7 @@ test_that("Fonctional test for volcano_plot", {
 
   expect_equal(
     res@labels$title,
-    paste("group1_vs_group0 - ",
+    paste("group1 vs group0 - ",
       length(S),
       " proteins selected\nAt least ",
       PHB[["TP"]],
@@ -210,7 +210,7 @@ test_that("Fonctional test for volcano_plot", {
       sep = ""
     )
   )
-  expect_equal(res@labels$x, "Fold change (log scale)")
+  expect_equal(res@labels$x, "Fold change (log scale) - group1 vs group0")
   expect_equal(res@labels$y, "p-values (-log10 scale)")
 
   point_idx <- which(
@@ -227,26 +227,10 @@ test_that("Fonctional test for volcano_plot", {
     sort(c("red", "blue"))
   )
 
-  ####### error in condition
-  expect_warning(
-    res <- volcano_plot(
-      x = ss_obj,
-      ref_family_obj = ss_obj_fit,
-      pval_thr = 0.5,
-      logfc_thr = 0.05,
-      conditions = c(
-        "group1", "group0",
-        "fake_group"
-      ),
-      pal = c("red", "blue")
-    ),
-    regexp = "'conditions' must be of length 2. No title added."
-  )
-
-
   expect_equal(
     res@labels$title,
     paste(
+      "group1 vs group0 - ",
       length(S),
       " proteins selected\nAt least ",
       PHB[["TP"]],
@@ -258,7 +242,7 @@ test_that("Fonctional test for volcano_plot", {
       sep = ""
     )
   )
-  expect_equal(res@labels$x, "Fold change (log scale)")
+  expect_equal(res@labels$x, "Fold change (log scale) - group1 vs group0")
   expect_equal(res@labels$y, ("p-values (-log10 scale)"))
 
   point_idx <- which(
@@ -288,7 +272,7 @@ test_that("Fonctional test for volcano_plot", {
 
   expect_equal(
     res@labels$title,
-    paste("group1_vs_group0 - ",
+    paste("group1 vs group0 - ",
       length(S),
       " proteins selected\nAt least ",
       PHB[["TP"]],
@@ -300,7 +284,7 @@ test_that("Fonctional test for volcano_plot", {
       sep = ""
     )
   )
-  expect_equal(res@labels$x, "Fold change (log scale)")
+  expect_equal(res@labels$x, "Fold change (log scale) - group1 vs group0")
   expect_equal(res@labels$y, "p-values (-log10 scale)")
 
   point_idx <- which(

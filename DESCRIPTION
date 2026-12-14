@@ -1,6 +1,6 @@
 Package: sanssouci4DaparToolshed
 Title: Using sanssouci in DaparToolshed proteomic pipeline
-Version: 0.99.02
+Version: 0.99.03
 Authors@R: c(
     person("Nicolas", "Enjalbert Courrech", , "nicolas.enjalbert-courrech@inrae.fr", role = c("aut", "cre")),
     person("Manon", "Gaudin", , "manon.gaudin@cea.fr", role = c("aut")), 
@@ -22,7 +22,7 @@ Imports:
     plotly,
     limma,
     S4Vectors,
-    sanssouci (>= 0.16.3),
+    sanssouci (>= 0.18.0),
     SummarizedExperiment
 Suggests: 
     BiocStyle,
