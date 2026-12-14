@@ -110,7 +110,7 @@ sanssouci4DT <- function(obj, i = NULL, row_test_fun = NULL,
                          names(label_grp[label_grp == 1]),
                          sep = " vs ")
   rownames(SansSouciobj$p_values) <- contrast_name
-  rownames(SansSouciobj$p_values) <- contrast_name
+  rownames(SansSouciobj$estimates) <- contrast_name
   SansSouciobj$contrast_name <- contrast_name
 
   ## add sanssouci4DT class object
