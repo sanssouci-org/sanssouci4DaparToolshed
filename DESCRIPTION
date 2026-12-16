@@ -37,7 +37,8 @@ Suggests:
     scpdata,
     testthat (>= 3.0.0)
 Remotes:
-    sanssouci-org/sanssouci
+    sanssouci-org/sanssouci,
+    edyp-lab/DaparToolshed
 VignetteBuilder: knitr
 biocViews: 
     Proteomics,
